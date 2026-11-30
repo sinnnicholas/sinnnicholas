@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="424" height="176" viewBox="0 0 424 176" role="img">
+  <rect x="0.5" y="0.5" width="423" height="175" rx="8"
+        fill="#ffffff" stroke="#d0d7de"/>
+  <circle cx="21" cy="25" r="5" fill="#0969da"/>
+  <text x="34" y="32" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="600"
+        fill="#1f2328">Connect</text>
+  <text x="30" y="54" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="12.5"
+        fill="#0969da">home.badgersupports.org</text>
+  <text x="30" y="78" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" fill="#59636e">The member intranet for Badger Supports.</text>
+  <text x="30" y="116" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#59636e">Rosters, hiring, training, links and files, and the day-to-day</text>
+  <text x="30" y="133" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#59636e">running of the organisation, behind member sign-in.</text>
+  <rect x="30" y="146" width="52" height="18" rx="9"
+        fill="#eaeef2"/>
+  <circle cx="41" cy="155" r="3.5" fill="#1a7f37"/>
+  <text x="49" y="159" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11"
+        fill="#1f2328">Live</text>
+  <text x="394" y="159" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5"
+        fill="#59636e" text-anchor="end">JavaScript · Netlify functions · Postgres</text>
+</svg>

@@ -1,0 +1,51 @@
+name: stats refresh
+
+# Rebuilds every image on the profile page from scripts/data.json and
+# live data, then commits the changed assets back. Modelled on
+# qwelpl's stats workflow. Each run re-checks the three live sites for
+# the project cards' status dots, recounts activity and languages,
+# re-aims the "now" line at the most recently pushed project, resizes
+# the badger pack to the month's commit count (the baseline five
+# always run), and redraws the achievements progress and the
+# contribution calendar. With an optional PROFILE_STATS_TOKEN secret
+# (a fine-grained token that can read the organisations' repositories),
+# the counts also cover private and organisation repositories —
+# totals only; no private repository is ever named. Without the
+# secret, the built-in token counts public data only, and anything it
+# cannot reach is drawn without a number rather than invented.
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stats-refresh
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Regenerate assets
+        env:
+          PROFILE_STATS_TOKEN: ${{ secrets.PROFILE_STATS_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/build.py
+
+      - name: Commit the refresh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add assets
+          git diff --cached --quiet || git commit -m "stats refresh"
+          git push

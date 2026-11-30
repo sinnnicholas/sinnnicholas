@@ -1,0 +1,246 @@
+{
+  "about": [
+    "I'm interested in technology, public policy, and organizational leadership. I enjoy building practical tools that solve problems, simplify processes, and help people work better together."
+  ],
+  "achievements": [
+    {
+      "bg": "#0969da",
+      "detail": "Pull requests merged",
+      "glyph": "fin",
+      "id": "pullshark",
+      "name": "Pull Shark",
+      "next_tier_at": 16,
+      "sub": "Tier 1 \u00b7 next tier at 16 merged PRs"
+    },
+    {
+      "bg": "#8250df",
+      "detail": "A pull request merged without review",
+      "glyph": "bolt",
+      "id": "yolo",
+      "name": "YOLO",
+      "sub": "Earned \u2014 one-time"
+    },
+    {
+      "bg": "#6e40c9",
+      "detail": "GitHub Pro account highlight",
+      "glyph": "star",
+      "id": "pro",
+      "name": "Pro",
+      "sub": "Highlight"
+    }
+  ],
+  "chips": [
+    {
+      "id": "linkedin",
+      "label": "LinkedIn",
+      "mark": "in",
+      "mark_bg": "#0a66c2",
+      "mark_fg": "#ffffff"
+    },
+    {
+      "id": "site",
+      "label": "badgersupports.org",
+      "mark": "B",
+      "mark_bg": "#c5050c",
+      "mark_fg": "#ffffff"
+    },
+    {
+      "id": "org",
+      "label": "Badger-Gather",
+      "mark": "G",
+      "mark_bg": "#1f2328",
+      "mark_fg": "#ffffff"
+    }
+  ],
+  "facts": {
+    "live_sites": 3
+  },
+  "fallbacks": {
+    "languages": {
+      "CSS": 11,
+      "HTML": 6,
+      "JavaScript": 80,
+      "Python": 2,
+      "Shell": 1
+    },
+    "public_repos": 3
+  },
+  "header": {
+    "palette_dark": [
+      "#ff9490",
+      "#4493f8",
+      "#3fb950",
+      "#d29922",
+      "#bc8cff"
+    ],
+    "palette_light": [
+      "#c5050c",
+      "#0969da",
+      "#1a7f37",
+      "#bf8700",
+      "#8250df"
+    ],
+    "text": "hey, i'm nicholas sinn"
+  },
+  "language_colors": {
+    "CSS": "#663399",
+    "HTML": "#e34c26",
+    "JavaScript": "#f1e05a",
+    "Other": "#8b949e",
+    "Python": "#3572a5",
+    "Shell": "#89e051"
+  },
+  "now_fallback": "Keeping the public website, Connect, Badger SPILL, and the fleet running.",
+  "orgs": [
+    "Badger-Gather",
+    "Friends-of-Badger-Supports"
+  ],
+  "projects": [
+    {
+      "check_url": "https://badgersupports.org",
+      "detail": "Programmes, events, resources, and the Mental Health Hub for UW\u2013Madison students.",
+      "domain": "badgersupports.org",
+      "dot": "#c5050c",
+      "id": "public",
+      "line": "The public website for Badger Supports.",
+      "name": "Public Website",
+      "repo": "Badger-Gather/badgersupports",
+      "stack": "JavaScript \u00b7 Netlify \u00b7 Postgres",
+      "status": "Live"
+    },
+    {
+      "check_url": "https://home.badgersupports.org",
+      "detail": "Rosters, hiring, training, links and files, and the day-to-day running of the organisation, behind member sign-in.",
+      "domain": "home.badgersupports.org",
+      "dot": "#0969da",
+      "id": "connect",
+      "line": "The member intranet for Badger Supports.",
+      "name": "Connect",
+      "repo": "Badger-Gather/bss-intranet",
+      "stack": "JavaScript \u00b7 Netlify functions \u00b7 Postgres",
+      "status": "Live"
+    },
+    {
+      "check_url": "https://badgerspill.org",
+      "detail": "Students write in and trained supporters reply; matching, queues, and safety tooling run in the portal.",
+      "domain": "badgerspill.org",
+      "dot": "#8250df",
+      "id": "spill",
+      "line": "Confidential written peer support, run as its own service.",
+      "name": "Badger SPILL",
+      "repo": "Badger-Gather/badger-spill",
+      "stack": "JavaScript \u00b7 Netlify functions \u00b7 Postgres",
+      "status": "Live"
+    },
+    {
+      "check_url": null,
+      "detail": "Mail queues, database backups, record-keeping, and sync jobs across Gmail, Drive, Sheets, and Calendar.",
+      "domain": "github.com/Badger-Gather",
+      "dot": "#1a7f37",
+      "id": "fleet",
+      "line": "The Google Workspace automations behind the sites.",
+      "name": "Apps Script Fleet",
+      "repo": "Badger-Gather/apps-script-fleet",
+      "stack": "Google Apps Script \u00b7 GitHub Actions",
+      "status": "In production use"
+    }
+  ],
+  "stack": [
+    {
+      "bg": "#f7df1e",
+      "fg": "#000000",
+      "glyph": "JS",
+      "id": "js",
+      "kind": "text",
+      "label_lines": [
+        "JavaScript"
+      ],
+      "name": "JavaScript"
+    },
+    {
+      "bg": "#e34f26",
+      "fg": "#ffffff",
+      "glyph": "<>",
+      "id": "html",
+      "kind": "text",
+      "label_lines": [
+        "HTML"
+      ],
+      "name": "HTML"
+    },
+    {
+      "bg": "#1572b6",
+      "fg": "#ffffff",
+      "glyph": "{}",
+      "id": "css",
+      "kind": "text",
+      "label_lines": [
+        "CSS"
+      ],
+      "name": "CSS"
+    },
+    {
+      "bg": "#336791",
+      "fg": "#ffffff",
+      "glyph": "PG",
+      "id": "postgres",
+      "kind": "text",
+      "label_lines": [
+        "PostgreSQL"
+      ],
+      "name": "PostgreSQL"
+    },
+    {
+      "bg": "#188038",
+      "fg": "#ffffff",
+      "glyph": "AS",
+      "id": "appsscript",
+      "kind": "text",
+      "label_lines": [
+        "Google",
+        "Apps Script"
+      ],
+      "name": "Google Apps Script"
+    },
+    {
+      "bg": "#00ad9f",
+      "fg": "#ffffff",
+      "glyph": "N",
+      "id": "netlify",
+      "kind": "text",
+      "label_lines": [
+        "Netlify"
+      ],
+      "name": "Netlify"
+    },
+    {
+      "bg": "#2088ff",
+      "id": "githubactions",
+      "kind": "play",
+      "label_lines": [
+        "GitHub",
+        "Actions"
+      ],
+      "name": "GitHub Actions"
+    },
+    {
+      "id": "workspace",
+      "kind": "grid",
+      "label_lines": [
+        "Google",
+        "Workspace"
+      ],
+      "name": "Google Workspace"
+    },
+    {
+      "bg": "#f05032",
+      "id": "git",
+      "kind": "branch",
+      "label_lines": [
+        "Git"
+      ],
+      "name": "Git"
+    }
+  ],
+  "user": "sinnnicholas"
+}

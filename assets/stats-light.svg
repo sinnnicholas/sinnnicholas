@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="424" height="136" viewBox="0 0 424 136" role="img">
+  <rect x="0.5" y="0.5" width="423" height="135" rx="8"
+        fill="#ffffff" stroke="#d0d7de"/>
+  <text x="16" y="28" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600"
+        letter-spacing="1.5" fill="#59636e">ACTIVITY</text>
+  <text x="16" y="66" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#59636e">Live sites</text>
+  <text x="408" y="66" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328" text-anchor="end">3</text>
+  <text x="16" y="92" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#59636e">Public repositories</text>
+  <text x="408" y="92" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328" text-anchor="end">3</text>
+  <text x="16" y="118" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#59636e">Organisations</text>
+  <text x="408" y="118" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1f2328" text-anchor="end">2</text>
+</svg>
