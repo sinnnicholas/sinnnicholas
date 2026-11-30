@@ -73,6 +73,48 @@ Version 4 (Nicholas's feedback on the v3 previews, 29 Nov 2026):
    stops under prefers-reduced-motion.
 The README's expandable sections were also replaced with Nicholas's
 own text under his heading "Behind the Projects" (README-side only).
+
+Version 5 (Nicholas's feedback on the live page, 29 Nov 2026):
+1. the bird flies a rising-and-dipping path, banking as it goes, with
+   flapping wings — no more flat glide;
+2. every runner has its own gait (bob amplitude and rhythm differ per
+   badger), a ground shadow that tightens as it lifts, dust kicked
+   back where its feet land, and a grass tuft that bends as it passes;
+3. the sun visibly shines: its halo pulses and its rays shimmer while
+   they turn;
+4. the README's link pills and stack tiles each sit on ONE line with
+   no blank lines between them — blank lines were the fault: GitHub
+   wraps each blank-line-separated block in its own paragraph, which
+   stacked them in a column on the live page while local previews
+   (which used no blank lines) looked right;
+5. the closing scene moves: the sleeper breathes, the sitter looks
+   around, grass sways, fireflies wander, stars twinkle;
+6. every other badger and visual carries motion too — the fleet
+   card's badger, the achievements badger, the list markers, the paw
+   prints, the stack icons, the status dots, a sheen on the pills and
+   the language bar, a pulse on the busiest calendar days;
+7. a "Pause animations" pill under the hero links to STILL.md, a
+   still copy of the page built from assets/still/ — GitHub renders
+   README images as plain image tags, so no in-place pause control
+   can exist; prefers-reduced-motion remains the automatic pause.
+All motion is transform/opacity only and stops under
+prefers-reduced-motion.
+
+Version 6 (Nicholas, 29 Nov 2026): the badgers you can click. GitHub
+renders README images as plain image tags, so a click inside an
+image cannot be detected and no in-image click animation can fire;
+what works is wrapping an image in a link. The "now" strip, the
+achievements strip and the fleet card are therefore links (the fleet
+card already was): the "now" strip opens the repository of the
+project it names — build.py re-aims that link in README.md and
+STILL.md on every run, and the workflow commits the two files
+alongside the assets — the achievements strip opens the profile's
+Achievements view, and the fleet card opens the Badger-Gather
+organisation. Each of those badgers also gets a "notice me" hop: a
+short double hop on a slow cycle, layered over its idle animation,
+so a visitor can tell it is tappable. The closing scene's badgers
+stay unlinked — they are part of one combined scene image, and the
+scene as a whole is not a link.
 """
 
 import json
@@ -475,7 +517,12 @@ def sun_markup(cx, cy, r, theme_name, gid):
       <stop offset="100%" stop-color="{gold}"/>
     </radialGradient>
   </defs>
-  <circle cx="{cx}" cy="{cy}" r="{r * 2.05:.0f}" fill="{gold}" opacity="0.10"/>
+  <circle class="sunhalo" cx="{cx}" cy="{cy}" r="{r * 2.05:.0f}"
+     fill="{gold}" opacity="0.10"
+     style="transform-origin:{cx}px {cy}px"/>
+  <circle class="sunhalo" cx="{cx}" cy="{cy}" r="{r * 1.45:.0f}"
+     fill="{gold}" opacity="0.12"
+     style="transform-origin:{cx}px {cy}px;animation-delay:-2.5s"/>
   <g class="sunrays" stroke="{gold}" stroke-width="3.5"
      stroke-linecap="round" opacity="0.65"
      style="transform-origin:{cx}px {cy}px">
@@ -483,6 +530,21 @@ def sun_markup(cx, cy, r, theme_name, gid):
   </g>
   <circle cx="{cx}" cy="{cy}" r="{r}" fill="url(#{gid})"/>
   <circle cx="{cx}" cy="{cy}" r="{r * 0.72:.0f}" fill="{hi}" opacity="0.5"/>"""
+
+
+SUN_CSS = """
+    .sunhalo { animation-name: sunpulse; animation-duration: 5s;
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite;
+                animation-direction: alternate; }
+    @keyframes sunpulse { from { opacity: 0.05; transform: scale(0.93); }
+                         to { opacity: 0.17; transform: scale(1.08); } }
+    .sunrays { animation-name: sunspin, sunshimmer; animation-duration: 240s, 4.5s;
+                animation-timing-function: linear, ease-in-out;
+                animation-iteration-count: infinite, infinite;
+                animation-direction: normal, alternate; }
+    @keyframes sunspin { to { transform: rotate(360deg); } }
+    @keyframes sunshimmer { from { opacity: 0.42; } to { opacity: 0.88; } }"""
 
 
 def scene_scenery(theme_name):
@@ -533,12 +595,50 @@ def chip_svg(chip, theme_name):
     t = THEMES[theme_name]
     label = chip["label"]
     width = int(34 + len(label) * 7.1 + 14)
+    sheen_delay = -(len(label) % 5)
     return f"""{svg_open(width, 30)}
+  <style>
+    .sheen {{ animation-name: sheenmove; animation-duration: 7s;
+              animation-timing-function: ease-in-out;
+              animation-iteration-count: infinite; }}
+    @keyframes sheenmove {{ 0%, 55% {{ transform: translateX(-26px); }}
+                           85%, 100% {{ transform: translateX({width + 26}px); }} }}
+    @media (prefers-reduced-motion: reduce) {{
+      .sheen {{ animation: none !important; opacity: 0; }}
+    }}
+  </style>
+  <defs>
+    <clipPath id="pillclip"><rect x="0.5" y="0.5" width="{width - 1}" height="29" rx="15"/></clipPath>
+  </defs>
   <rect x="0.5" y="0.5" width="{width - 1}" height="29" rx="15"
         fill="{t['bg']}" stroke="{t['border']}"/>
+  <g clip-path="url(#pillclip)">
+    <rect class="sheen" x="0" y="0" width="16" height="30"
+          fill="{t['text']}" opacity="0.07"
+          style="animation-delay:{sheen_delay}s"/>
+  </g>
   <rect x="7" y="7" width="16" height="16" rx="4" fill="{chip['mark_bg']}"/>
   <text x="15" y="19" font-family="{FONT}" font-size="9" font-weight="700"
         fill="{chip['mark_fg']}" text-anchor="middle">{escape(chip['mark'])}</text>
+  <text x="29" y="20" font-family="{FONT}" font-size="13"
+        fill="{t['text']}">{escape(label)}</text>
+</svg>"""
+
+
+def pause_svg(theme_name):
+    """The 'Pause animations' pill — same dress as the link pills.
+    GitHub renders README images as plain image tags, so no control
+    can pause the page in place; this pill links to STILL.md, the
+    still copy of the page held in the same repository."""
+    t = THEMES[theme_name]
+    label = "Pause animations"
+    width = int(34 + len(label) * 7.1 + 14)
+    return f"""{svg_open(width, 30)}
+  <rect x="0.5" y="0.5" width="{width - 1}" height="29" rx="15"
+        fill="{t['bg']}" stroke="{t['border']}"/>
+  <rect x="7" y="7" width="16" height="16" rx="4" fill="{t['muted']}"/>
+  <rect x="11.5" y="11" width="3" height="8" rx="1" fill="{t['bg']}"/>
+  <rect x="16.5" y="11" width="3" height="8" rx="1" fill="{t['bg']}"/>
   <text x="29" y="20" font-family="{FONT}" font-size="13"
         fill="{t['text']}">{escape(label)}</text>
 </svg>"""
@@ -588,15 +688,49 @@ def project_svg(project, theme_name, up=None):
     extra = ""
     if project["id"] == "fleet":
         # One badger stands in the fleet's card — the fleet is where
-        # the badgers' work runs. Still pose, on a grass tuft.
+        # the badgers' work runs. It breathes and looks around, on a
+        # grass tuft that sways.
         _, _, _, grass = scene_scenery(theme_name)
         extra = f"""
   <defs>
 {badger_defs(frames)}
   </defs>
-  <path d="M330 66 l4 -11 l4 11 l4 -9 l3 9 Z" fill="{grass}" opacity="0.5"/>
-  {badger_at(frames, 0, 366, 66, 56)}"""
+  <g class="sway" style="transform-box:fill-box;transform-origin:50% 100%">
+    <path d="M330 66 l4 -11 l4 11 l4 -9 l3 9 Z" fill="{grass}" opacity="0.5"/>
+  </g>
+  <g class="fleethop"><g class="fleetbadger">{badger_at(frames, 0, 366, 66, 56)}</g></g>"""
     return f"""{svg_open(424, 176)}
+  <style>
+    .livedot {{ animation-name: dotpulse; animation-duration: 2.6s;
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite;
+                transform-box: fill-box; transform-origin: center; }}
+    @keyframes dotpulse {{ 0%, 100% {{ transform: scale(1); opacity: 1; }}
+                          50% {{ transform: scale(1.35); opacity: 0.7; }} }}
+    .fleetbadger {{ animation-name: fleetb; animation-duration: 4.6s;
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite;
+                transform-box: fill-box; transform-origin: 50% 100%; }}
+    @keyframes fleetb {{ 0%, 100% {{ transform: translateY(0px) rotate(0deg); }}
+                        30% {{ transform: translateY(-1.6px) rotate(-1.4deg); }}
+                        62% {{ transform: translateY(-0.6px) rotate(1.1deg); }}
+                        80% {{ transform: translateY(-1.8px) rotate(0deg); }} }}
+    .fleethop {{ animation-name: fleethop; animation-duration: 9s;
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite; }}
+    @keyframes fleethop {{ 0%, 80%, 100% {{ transform: translateY(0px); }}
+                          85% {{ transform: translateY(-4.5px); }}
+                          90% {{ transform: translateY(0px); }}
+                          95% {{ transform: translateY(-2.5px); }} }}
+    .sway {{ animation-name: swayb; animation-duration: 3.8s;
+             animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite; }}
+    @keyframes swayb {{ 0%, 100% {{ transform: rotate(-2.5deg); }}
+                       50% {{ transform: rotate(2.5deg); }} }}
+    @media (prefers-reduced-motion: reduce) {{
+      .livedot, .fleetbadger, .fleethop, .sway {{ animation: none !important; }}
+    }}
+  </style>
   <rect x="0.5" y="0.5" width="423" height="175" rx="8"
         fill="{t['bg']}" stroke="{t['border']}"/>
   <circle cx="21" cy="25" r="5" fill="{project['dot']}"/>
@@ -608,7 +742,7 @@ def project_svg(project, theme_name, up=None):
 {detail_els}
   <rect x="30" y="146" width="{pill_w:.0f}" height="18" rx="9"
         fill="{t['track']}"/>
-  <circle cx="41" cy="155" r="3.5" fill="{dot}"/>
+  <circle class="livedot" cx="41" cy="155" r="3.5" fill="{dot}"/>
   <text x="49" y="159" font-family="{FONT}" font-size="11"
         fill="{t['text']}">{escape(status)}</text>
   <text x="394" y="159" font-family="{FONT}" font-size="11.5"
@@ -650,10 +784,39 @@ def badger_scene_svg(theme_name, commits_30d=None):
         ]
         n_extra = min(3, commits_30d // 25)
         runners = extras[:n_extra] + runners
+    # Each runner gets its own gait: a bob amplitude, a bob rhythm that
+    # is a different multiple of its stride cycle, and its own dust and
+    # shadow timing — no two badgers move alike or in sync.
+    gaits = [
+        # bob amplitude px, bob-rhythm multiple of the stride cycle
+        (5.0, 1.0), (3.2, 2.0), (6.4, 1.0), (4.2, 2.0), (5.6, 1.0),
+        (2.8, 2.0), (3.8, 1.0), (4.8, 2.0),
+    ]
+    dust_col = "#b09a72" if theme_name == "light" else "#8a7350"
+    bob_css = []
     runner_els = []
-    for scale, gy, dur, delay, cyc, phase in runners:
+    for idx, (scale, gy, dur, delay, cyc, phase) in enumerate(runners):
         dur = dur / speed
         cyc = max(0.34, cyc / speed)
+        amp, mult = gaits[idx % len(gaits)]
+        bob_dur = cyc * mult
+        bob_delay = -phase * bob_dur
+        tilt = 1.0 + (idx % 3) * 0.5
+        bob_css.append(
+            f"""    .bob{idx} {{ animation-name: bob{idx};
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite; }}
+    @keyframes bob{idx} {{ 0%, 100% {{ transform: translateY(0px) rotate(0deg); }}
+                     35% {{ transform: translateY({-amp:.1f}px) rotate({-tilt:.1f}deg); }}
+                     60% {{ transform: translateY(0px) rotate({tilt * 0.6:.1f}deg); }}
+                     82% {{ transform: translateY({-amp * 0.45:.1f}px) rotate(0deg); }} }}
+    .shadow{idx} {{ animation-name: shadow{idx};
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite; }}
+    @keyframes shadow{idx} {{ 0%, 60%, 100% {{ transform: scaleX(1); opacity: 0.17; }}
+                     35% {{ transform: scaleX(0.8); opacity: 0.10; }}
+                     82% {{ transform: scaleX(0.9); opacity: 0.13; }} }}"""
+        )
         uses = []
         for i in range(len(frames)):
             pdelay = -((phase + i / len(frames)) % 1.0) * cyc
@@ -662,17 +825,34 @@ def badger_scene_svg(theme_name, commits_30d=None):
                 f'style="animation-duration:{cyc:.2f}s;'
                 f'animation-delay:{pdelay:.3f}s"/>'
             )
+        dust = []
+        for k in range(3):
+            ddelay = bob_delay - k * bob_dur / 3.0
+            dust.append(
+                f'          <circle class="dust" cx="{-52 - 14 * k}" '
+                f'cy="-3" r="{3.5 + 1.3 * k}" fill="{dust_col}" '
+                f'style="animation-duration:{bob_dur:.2f}s;'
+                f'animation-delay:{ddelay:.3f}s"/>'
+            )
         runner_els.append(
             f"""    <g class="runner" style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s">
       <g transform="translate(0 {gy})">
         <g transform="scale({scale:.2f})">
-          <g class="bob" style="animation-duration:{cyc:.2f}s;animation-delay:{-phase * cyc:.3f}s">
+          <ellipse class="shadow{idx}" cx="0" cy="3" rx="60" ry="6"
+            fill="#000000" opacity="0.17"
+            style="transform-box:fill-box;transform-origin:center;animation-duration:{bob_dur:.2f}s;animation-delay:{bob_delay:.3f}s"/>
+{chr(10).join(dust)}
+          <path class="kick" d="M-40 0 l-3 -12 l-1 12 l-4 -10 l1 10 Z"
+            fill="{grass}" opacity="0.55"
+            style="transform-box:fill-box;transform-origin:50% 100%;animation-duration:{bob_dur:.2f}s;animation-delay:{bob_delay:.3f}s"/>
+          <g class="bob{idx}" style="animation-duration:{bob_dur:.2f}s;animation-delay:{bob_delay:.3f}s">
 {chr(10).join(uses)}
           </g>
         </g>
       </g>
     </g>"""
         )
+    bob_css_text = "\n".join(bob_css)
     tufts = "\n".join(
         f'    <path d="M{x} 231 l4 -11 l4 11 l4 -9 l3 9 Z" fill="{grass}" opacity="0.45"/>'
         for x in (36, 120, 210, 470, 590, 690, 828)
@@ -683,19 +863,21 @@ def badger_scene_svg(theme_name, commits_30d=None):
                animation-iteration-count: infinite; }}
     @keyframes runx {{ from {{ transform: translateX(-230px); }}
                       to {{ transform: translateX(1010px); }} }}
-    .bob {{ animation-name: bob; animation-timing-function: ease-in-out;
-            animation-iteration-count: infinite; }}
-    @keyframes bob {{ 0%, 100% {{ transform: translateY(0px); }}
-                     35% {{ transform: translateY(-5px); }}
-                     60% {{ transform: translateY(0px); }}
-                     82% {{ transform: translateY(-2.5px); }} }}
+{bob_css_text}
     .pose {{ opacity: 0; animation-name: cyc; animation-timing-function: steps(1, end);
              animation-iteration-count: infinite; }}
     @keyframes cyc {{ 0% {{ opacity: 1; }} 25% {{ opacity: 0; }} 100% {{ opacity: 0; }} }}
-    .sunrays {{ animation-name: sunspin; animation-duration: 240s;
-                animation-timing-function: linear;
-                animation-iteration-count: infinite; }}
-    @keyframes sunspin {{ to {{ transform: rotate(360deg); }} }}
+    .dust {{ opacity: 0; animation-name: dustp;
+             animation-timing-function: ease-out;
+             animation-iteration-count: infinite; }}
+    @keyframes dustp {{ 0% {{ opacity: 0; transform: translate(0px, 0px) scale(0.6); }}
+                       22% {{ opacity: 0.5; }}
+                       100% {{ opacity: 0; transform: translate(-48px, -11px) scale(1.7); }} }}
+    .kick {{ animation-name: kickbend; animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite; }}
+    @keyframes kickbend {{ 0%, 55%, 100% {{ transform: rotate(0deg); }}
+                          75% {{ transform: rotate(-17deg); }} }}
+{SUN_CSS}
     .cloud {{ animation-name: drift; animation-timing-function: linear;
               animation-iteration-count: infinite; }}
     @keyframes drift {{ from {{ transform: translateX(-170px); }}
@@ -703,15 +885,26 @@ def badger_scene_svg(theme_name, commits_30d=None):
     .bird {{ opacity: 0; animation-name: birdfly; animation-duration: 52s;
              animation-timing-function: linear;
              animation-iteration-count: infinite; }}
-    @keyframes birdfly {{ 0% {{ transform: translate(-60px, 66px); opacity: 0; }}
-                         5% {{ opacity: 0.55; }}
-                         30% {{ transform: translate(950px, 36px); opacity: 0.55; }}
-                         34% {{ transform: translate(1030px, 34px); opacity: 0; }}
-                         100% {{ transform: translate(1030px, 34px); opacity: 0; }} }}
+    @keyframes birdfly {{ 0% {{ transform: translate(-60px, 74px) rotate(2deg); opacity: 0; }}
+                         4% {{ opacity: 0.6; }}
+                         13% {{ transform: translate(120px, 48px) rotate(-6deg); opacity: 0.6; }}
+                         26% {{ transform: translate(300px, 70px) rotate(4deg); }}
+                         39% {{ transform: translate(480px, 42px) rotate(-6deg); }}
+                         53% {{ transform: translate(660px, 66px) rotate(3deg); }}
+                         66% {{ transform: translate(830px, 47px) rotate(-3deg); opacity: 0.6; }}
+                         72% {{ transform: translate(950px, 58px) rotate(0deg); opacity: 0; }}
+                         100% {{ transform: translate(950px, 58px); opacity: 0; }} }}
+    .flap {{ animation-name: flap; animation-duration: 0.85s;
+             animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite;
+             transform-box: fill-box; transform-origin: center; }}
+    @keyframes flap {{ 0%, 100% {{ transform: scaleY(1) rotate(0deg); }}
+                      50% {{ transform: scaleY(0.3) rotate(-5deg); }} }}
     @media (prefers-reduced-motion: reduce) {{
-      .runner, .bob, .pose, .sunrays, .cloud, .bird {{ animation: none !important; }}
+      .runner, .pose, .sunrays, .sunhalo, .cloud, .bird, .flap, .dust, .kick,
+      [class^="bob"], [class^="shadow"] {{ animation: none !important; }}
       .pose {{ opacity: 0; }} .p0 {{ opacity: 1; }}
-      .bird {{ opacity: 0; }}
+      .bird, .dust {{ opacity: 0; }}
     }}
   </style>
   <defs>
@@ -736,8 +929,10 @@ def badger_scene_svg(theme_name, commits_30d=None):
     </g>
   </g>
   <g class="bird">
-    <path d="M0 0 Q6 -7 12 0 Q18 -7 24 0" stroke="{t['muted']}"
-          stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <g class="flap">
+      <path d="M0 0 Q6 -7 12 0 Q18 -7 24 0" stroke="{t['muted']}"
+            stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    </g>
   </g>
   <ellipse cx="140" cy="238" rx="330" ry="62" fill="{hill}"/>
   <ellipse cx="720" cy="242" rx="360" ry="66" fill="{hill2}"/>
@@ -769,10 +964,18 @@ def now_svg(data, stats, theme_name):
     .frontbob {{ animation-name: fbob; animation-duration: 3.2s;
                  animation-timing-function: ease-in-out;
                  animation-iteration-count: infinite; }}
-    @keyframes fbob {{ 0%, 100% {{ transform: translateY(0px); }}
-                      50% {{ transform: translateY(-1.6px); }} }}
+    @keyframes fbob {{ 0%, 100% {{ transform: translateY(0px) rotate(-0.8deg); }}
+                      50% {{ transform: translateY(-1.6px) rotate(0.8deg); }} }}
+    .nowhop {{ animation-name: nowhop; animation-duration: 7s;
+               animation-timing-function: ease-in-out;
+               animation-iteration-count: infinite; }}
+    @keyframes nowhop {{ 0%, 76%, 100% {{ transform: translateY(0px); }}
+                        82% {{ transform: translateY(-6px); }}
+                        88% {{ transform: translateY(0px); }}
+                        93% {{ transform: translateY(-3.5px); }}
+                        97% {{ transform: translateY(0px); }} }}
     @media (prefers-reduced-motion: reduce) {{
-      .frontbob {{ animation: none !important; }}
+      .frontbob, .nowhop {{ animation: none !important; }}
     }}
   </style>
   <defs>
@@ -781,7 +984,7 @@ def now_svg(data, stats, theme_name):
   <rect x="0.5" y="0.5" width="879" height="67" rx="8"
         fill="{t['bg']}" stroke="{t['border']}"/>
   <rect x="40" y="61" width="52" height="3" rx="1.5" fill="{grass}" opacity="0.55"/>
-  <g class="frontbob">{front_at(66, 61, 54)}</g>
+  <g class="nowhop"><g class="frontbob">{front_at(66, 61, 54)}</g></g>
   <text x="138" y="24" font-family="{FONT}" font-size="11" font-weight="600"
         letter-spacing="1.5" fill="{t['muted']}">NOW</text>
   <text x="138" y="45" font-family="{FONT}" font-size="16" font-weight="600"
@@ -840,7 +1043,7 @@ def achievements_svg(data, stats, theme_name):
     <rect x="{x}" y="46" width="272" height="84" rx="10"
           fill="{t['bg']}" stroke="{t['border']}"/>
     <circle cx="{x + 38}" cy="82" r="24" fill="{ach['bg']}"/>
-    <g transform="translate({x + 38} 82)">{glyphs[ach['glyph']]}</g>
+    <g transform="translate({x + 38} 82)"><g class="glyphfloat" style="animation-duration:{4.0 + i * 0.6:.1f}s;animation-delay:{-i * 0.9:.1f}s">{glyphs[ach['glyph']]}</g></g>
     <text x="{x + 74}" y="78" font-family="{FONT}" font-size="16"
           font-weight="600" fill="{t['text']}">{escape(ach['name'])}</text>
     <text x="{x + 74}" y="97" font-family="{FONT}" font-size="12"
@@ -848,11 +1051,34 @@ def achievements_svg(data, stats, theme_name):
   </g>"""
         )
     return f"""{svg_open(880, 142)}
+  <style>
+    .restbadger {{ animation-name: restb; animation-duration: 5.4s;
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite;
+                transform-box: fill-box; transform-origin: 50% 100%; }}
+    @keyframes restb {{ 0%, 100% {{ transform: translateY(0px) rotate(0deg); }}
+                       35% {{ transform: translateY(-1.8px) rotate(-1.1deg); }}
+                       70% {{ transform: translateY(-0.8px) rotate(0.8deg); }} }}
+    .achhop {{ animation-name: achhop; animation-duration: 8.5s;
+               animation-timing-function: ease-in-out;
+               animation-iteration-count: infinite; }}
+    @keyframes achhop {{ 0%, 78%, 100% {{ transform: translateY(0px); }}
+                        84% {{ transform: translateY(-5px); }}
+                        90% {{ transform: translateY(0px); }}
+                        95% {{ transform: translateY(-3px); }} }}
+    .glyphfloat {{ animation-name: glyphf; animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite; }}
+    @keyframes glyphf {{ 0%, 100% {{ transform: translateY(0px); }}
+                        50% {{ transform: translateY(-2.2px); }} }}
+    @media (prefers-reduced-motion: reduce) {{
+      .restbadger, .achhop, .glyphfloat {{ animation: none !important; }}
+    }}
+  </style>
   <defs>
 {badger_defs(frames)}
   </defs>
 {chr(10).join(tiles)}
-  {badger_at(frames, 3, 706, 50, 118)}
+  <g class="achhop"><g class="restbadger">{badger_at(frames, 3, 706, 50, 118)}</g></g>
 </svg>"""
 
 
@@ -877,9 +1103,21 @@ def summary_svg(stats, theme_name):
         for i, (label, value) in enumerate(rows)
     )
     return f"""{svg_open(424, height)}
+  <style>
+    .livedot {{ animation-name: dotpulse; animation-duration: 2.6s;
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite;
+                transform-box: fill-box; transform-origin: center; }}
+    @keyframes dotpulse {{ 0%, 100% {{ transform: scale(1); opacity: 1; }}
+                          50% {{ transform: scale(1.4); opacity: 0.65; }} }}
+    @media (prefers-reduced-motion: reduce) {{
+      .livedot {{ animation: none !important; }}
+    }}
+  </style>
   <rect x="0.5" y="0.5" width="423" height="{height - 1}" rx="8"
         fill="{t['bg']}" stroke="{t['border']}"/>
-  <text x="16" y="28" font-family="{FONT}" font-size="12" font-weight="600"
+  <circle class="livedot" cx="20" cy="24" r="4" fill="{UP_DOT}"/>
+  <text x="32" y="28" font-family="{FONT}" font-size="12" font-weight="600"
         letter-spacing="1.5" fill="{t['muted']}">ACTIVITY</text>
 {row_els}
 </svg>""", height
@@ -913,6 +1151,16 @@ def langs_svg(stats, data, theme_name, height):
             f'<tspan fill="{t["muted"]}">{pct:g}%</tspan></text>'
         )
     return f"""{svg_open(424, height)}
+  <style>
+    .barsheen {{ animation-name: barsheen; animation-duration: 7.5s;
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite; }}
+    @keyframes barsheen {{ 0%, 60% {{ transform: translateX(-30px); }}
+                          90%, 100% {{ transform: translateX(430px); }} }}
+    @media (prefers-reduced-motion: reduce) {{
+      .barsheen {{ animation: none !important; opacity: 0; }}
+    }}
+  </style>
   <rect x="0.5" y="0.5" width="423" height="{height - 1}" rx="8"
         fill="{t['bg']}" stroke="{t['border']}"/>
   <text x="16" y="28" font-family="{FONT}" font-size="12" font-weight="600"
@@ -921,6 +1169,8 @@ def langs_svg(stats, data, theme_name, height):
   <clipPath id="barclip"><rect x="16" y="44" width="392" height="10" rx="5"/></clipPath>
   <g clip-path="url(#barclip)">
 {chr(10).join(segments)}
+    <rect class="barsheen" x="0" y="44" width="22" height="10"
+          fill="#ffffff" opacity="0.35"/>
   </g>
 {chr(10).join(legend)}
 </svg>"""
@@ -985,10 +1235,17 @@ def calendar_svg(stats, theme_name):
             if d > today:
                 continue
             count = days.get(d.isoformat(), 0)
+            lv = level(count)
+            pulse = ""
+            if lv >= 3:
+                pulse = (
+                    f' class="calpulse" style="animation-delay:'
+                    f'{-((col * 7 + row) % 7) * 0.45:.2f}s"'
+                )
             cells.append(
                 f'  <rect x="{x0 + col * (cell + gap):.1f}" '
                 f'y="{y0 + row * (cell + gap):.1f}" width="{cell}" '
-                f'height="{cell}" rx="2.5" fill="{ramp[level(count)]}"/>'
+                f'height="{cell}" rx="2.5" fill="{ramp[lv]}"{pulse}/>'
             )
     weekday_labels = "\n".join(
         f'  <text x="0" y="{y0 + row * (cell + gap) + 10:.0f}" '
@@ -1003,6 +1260,16 @@ def calendar_svg(stats, theme_name):
         for i, c in enumerate(ramp)
     )
     return f"""{svg_open(880, 196)}
+  <style>
+    .calpulse {{ animation-name: calp; animation-duration: 3.6s;
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite; }}
+    @keyframes calp {{ 0%, 100% {{ opacity: 1; }}
+                      50% {{ opacity: 0.68; }} }}
+    @media (prefers-reduced-motion: reduce) {{
+      .calpulse {{ animation: none !important; }}
+    }}
+  </style>
   <rect x="0.5" y="0.5" width="879" height="195" rx="8"
         fill="{t['bg']}" stroke="{t['border']}"/>
   <text x="16" y="24" font-family="{FONT}" font-size="12" font-weight="600"
@@ -1034,8 +1301,26 @@ def closing_svg(theme_name):
     frames = load_badger_frames()
     hill, hill2, sun, grass = scene_scenery(theme_name)
     tufts = "\n".join(
-        f'    <path d="M{x} 175 l4 -11 l4 11 l4 -9 l3 9 Z" fill="{grass}" opacity="0.45"/>'
-        for x in (60, 215)
+        f'    <g class="sway" style="transform-box:fill-box;transform-origin:50% 100%;animation-delay:{-0.9 * i:.1f}s">'
+        f'<path d="M{x} 175 l4 -11 l4 11 l4 -9 l3 9 Z" fill="{grass}" opacity="0.45"/></g>'
+        for i, x in enumerate((60, 215, 420, 770))
+    )
+    firefly_col = "#e3b341" if theme_name == "dark" else "#bf8700"
+    flies = "\n".join(
+        f'  <circle class="firefly" cx="{x}" cy="{y}" r="2.2" '
+        f'fill="{firefly_col}" style="animation-duration:{dur:.1f}s;animation-delay:{dly:.1f}s"/>'
+        for x, y, dur, dly in (
+            (120, 96, 7.0, -1.0), (300, 74, 9.0, -4.0), (520, 92, 8.0, -2.5),
+            (760, 66, 10.0, -6.0), (845, 110, 7.5, -3.0),
+        )
+    )
+    stars = "\n".join(
+        f'  <circle class="twinkle" cx="{x}" cy="{y}" r="1.6" '
+        f'fill="{firefly_col}" style="animation-duration:{dur:.1f}s;animation-delay:{dly:.1f}s"/>'
+        for x, y, dur, dly in (
+            (210, 22, 3.4, 0.0), (388, 14, 4.2, -1.4), (560, 26, 3.8, -2.2),
+            (690, 12, 4.6, -0.8), (812, 30, 3.2, -1.9),
+        )
     )
     return f"""{svg_open(880, 176)}
   <style>
@@ -1045,13 +1330,48 @@ def closing_svg(theme_name):
     @keyframes zfloat {{ 0% {{ opacity: 0; transform: translateY(0px); }}
                         30% {{ opacity: 0.85; }}
                         100% {{ opacity: 0; transform: translateY(-12px); }} }}
-    .sunrays {{ animation-name: sunspin; animation-duration: 240s;
-                animation-timing-function: linear;
+{SUN_CSS}
+    .breathe {{ animation-name: breathe; animation-duration: 3.9s;
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite;
+                transform-box: fill-box; transform-origin: 50% 100%; }}
+    @keyframes breathe {{ 0%, 100% {{ transform: scaleY(1) translateY(0px); }}
+                         50% {{ transform: scaleY(1.028) translateY(-0.8px); }} }}
+    .look {{ animation-name: lookb; animation-duration: 6.3s;
+             animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite;
+             transform-box: fill-box; transform-origin: 50% 100%; }}
+    @keyframes lookb {{ 0%, 100% {{ transform: rotate(0deg); }}
+                       28% {{ transform: rotate(-1.8deg); }}
+                       55% {{ transform: rotate(0deg) translateY(-1px); }}
+                       78% {{ transform: rotate(1.5deg); }} }}
+    .frontsway {{ animation-name: frontsw; animation-duration: 5.1s;
+             animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite;
+             transform-box: fill-box; transform-origin: 50% 100%; }}
+    @keyframes frontsw {{ 0%, 100% {{ transform: rotate(-1deg) translateY(0px); }}
+                         50% {{ transform: rotate(1deg) translateY(-1.2px); }} }}
+    .sway {{ animation-name: swayb; animation-duration: 4.3s;
+             animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite; }}
+    @keyframes swayb {{ 0%, 100% {{ transform: rotate(-3deg); }}
+                       50% {{ transform: rotate(3deg); }} }}
+    .firefly {{ opacity: 0; animation-name: firefly;
+                animation-timing-function: ease-in-out;
                 animation-iteration-count: infinite; }}
-    @keyframes sunspin {{ to {{ transform: rotate(360deg); }} }}
+    @keyframes firefly {{ 0%, 100% {{ opacity: 0; transform: translate(0px, 0px); }}
+                         25% {{ opacity: 0.85; }}
+                         50% {{ opacity: 0.25; transform: translate(9px, -7px); }}
+                         75% {{ opacity: 0.9; }}
+                         90% {{ opacity: 0.1; transform: translate(-6px, -3px); }} }}
+    .twinkle {{ animation-name: twinkle; animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite; }}
+    @keyframes twinkle {{ 0%, 100% {{ opacity: 0.15; }}
+                         50% {{ opacity: 0.65; }} }}
     @media (prefers-reduced-motion: reduce) {{
-      .z, .sunrays {{ animation: none !important; }}
+      .z, .sunrays, .sunhalo, .breathe, .look, .frontsway, .sway, .firefly, .twinkle {{ animation: none !important; }}
       .z {{ opacity: 0.7; }}
+      .firefly {{ opacity: 0.5; }}
     }}
   </style>
   <defs>
@@ -1061,14 +1381,16 @@ def closing_svg(theme_name):
   </defs>
   <rect width="880" height="176" fill="{t['bg']}"/>
 {sun_markup(72, 36, 15, theme_name, "sun-close")}
+{stars}
   <ellipse cx="150" cy="182" rx="330" ry="58" fill="{hill}"/>
   <ellipse cx="730" cy="186" rx="360" ry="62" fill="{hill2}"/>
   <rect x="0" y="118" width="880" height="58" fill="{hill}" opacity="0.55"/>
   {burrow_at(618, 171, 440)}
 {tufts}
-  {badger_at(frames, 1, 168, 162, 62)}
-  {front_at(322, 168, 56)}
-  {badger_at(frames, 3, 618, 169, 120)}
+  <g class="look">{badger_at(frames, 1, 168, 162, 62)}</g>
+  <g class="frontsway">{front_at(322, 168, 56)}</g>
+  <g class="breathe">{badger_at(frames, 3, 618, 169, 120)}</g>
+{flies}
   <text class="z" x="682" y="110" font-family="{FONT}" font-size="14"
         font-weight="700" fill="{t['muted']}">Z</text>
   <text class="z" style="animation-delay:1.2s" x="698" y="96"
@@ -1095,13 +1417,25 @@ def paws_svg(theme_name):
         prints.append(
             f'  <g transform="translate({x} {y}) rotate({rot})" '
             f'fill="{fur}" opacity="{op:.2f}">'
+            f'<g class="pawp" style="animation-delay:{-i * 0.5:.1f}s">'
             f'<ellipse cx="0" cy="3" rx="5.2" ry="4.2"/>'
             f'<ellipse cx="-6" cy="-3.5" rx="2.1" ry="2.7"/>'
             f'<ellipse cx="-2" cy="-5.5" rx="2.1" ry="2.7"/>'
             f'<ellipse cx="2.5" cy="-5.5" rx="2.1" ry="2.7"/>'
-            f'<ellipse cx="6.5" cy="-3.5" rx="2.1" ry="2.7"/></g>'
+            f'<ellipse cx="6.5" cy="-3.5" rx="2.1" ry="2.7"/></g></g>'
         )
     return f"""{svg_open(880, 32)}
+  <style>
+    .pawp {{ animation-name: pawp; animation-duration: 6s;
+             animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite;
+             transform-box: fill-box; transform-origin: center; }}
+    @keyframes pawp {{ 0%, 100% {{ transform: scale(1); }}
+                      50% {{ transform: scale(1.14); }} }}
+    @media (prefers-reduced-motion: reduce) {{
+      .pawp {{ animation: none !important; }}
+    }}
+  </style>
 {chr(10).join(prints)}
 </svg>"""
 
@@ -1112,10 +1446,20 @@ def marker_svg(theme_name):
     either ground."""
     frames = load_badger_frames()
     return f"""{svg_open(34, 18)}
+  <style>
+    .markbob {{ animation-name: markb; animation-duration: 2.9s;
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite; }}
+    @keyframes markb {{ 0%, 100% {{ transform: translateY(0px); }}
+                       50% {{ transform: translateY(-1.1px); }} }}
+    @media (prefers-reduced-motion: reduce) {{
+      .markbob {{ animation: none !important; }}
+    }}
+  </style>
   <defs>
 {badger_defs(frames)}
   </defs>
-  {badger_at(frames, 0, 17, 17.5, 33)}
+  <g class="markbob">{badger_at(frames, 0, 17, 17.5, 33)}</g>
 </svg>"""
 
 
@@ -1173,17 +1517,79 @@ def stack_svg(item, theme_name):
         for i, line in enumerate(lines)
     )
     height = 80 + 13 * (len(lines) - 1)
+    float_dur = 3.4 + (len(item["name"]) % 3) * 0.55
+    float_delay = -(sum(ord(c) for c in item["name"]) % 28) / 10.0
     return f"""{svg_open(104, height)}
+  <style>
+    .stackicon {{ animation-name: stackf; animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite; }}
+    @keyframes stackf {{ 0%, 100% {{ transform: translateY(0px); }}
+                        50% {{ transform: translateY(-2.4px); }} }}
+    @media (prefers-reduced-motion: reduce) {{
+      .stackicon {{ animation: none !important; }}
+    }}
+  </style>
   <rect x="0.5" y="0.5" width="103" height="{height - 1}" rx="10"
         fill="{t['bg']}" stroke="{t['border']}"/>
   <g transform="translate(28 8)">
+    <g class="stackicon" style="animation-duration:{float_dur:.2f}s;animation-delay:{float_delay:.1f}s">
 {_stack_icon_inner(item, theme_name)}
+    </g>
   </g>
 {label_els}
 </svg>"""
 
 
 # ---------------------------------------------------------------- main
+
+STILL_OVERRIDE = """
+  <style>
+    * { animation: none !important; transition: none !important; }
+    .pose { opacity: 0; } .p0 { opacity: 1; }
+    .bird, .dust, .sheen, .barsheen { opacity: 0; }
+    .z { opacity: 0.7; } .firefly { opacity: 0.5; }
+  </style>
+"""
+
+
+def stillify(svg_text):
+    """A motionless copy of an asset: every animation switched off and
+    the run cycle settled on its first pose. Written under
+    assets/still/ — STILL.md (the page the Pause pill links to) is
+    drawn entirely from these."""
+    return svg_text.replace("</svg>", STILL_OVERRIDE + "</svg>")
+
+
+def sync_now_link(stats, data):
+    """Re-aim the link wrapped around the 'now' strip in README.md
+    and STILL.md at the project the strip names (v6): the strip is
+    redrawn from the most recent push on every run, so its link is
+    rewritten here too, and the workflow commits both files with the
+    assets. When no project answers, the strip carries the fallback
+    line and the link points at the profile's repository list.
+    Returns the URL written."""
+    now = stats.get("now_project")
+    url = f"https://github.com/{data['user']}?tab=repositories"
+    if now:
+        project = next(
+            (p for p in data["projects"] if p["id"] == now["id"]), None)
+        if project and project.get("repo"):
+            url = f"https://github.com/{project['repo']}"
+    pat = re.compile(
+        r'(<a href=")[^"]*("><picture><source '
+        r'media="\(prefers-color-scheme: dark\)" '
+        r'srcset="assets/(?:still/)?now-dark\.svg")')
+    for name in ("README.md", "STILL.md"):
+        path = os.path.join(ROOT, name)
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+        new = pat.sub(lambda m: m.group(1) + url + m.group(2), text,
+                      count=1)
+        if new != text:
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(new)
+    return url
+
 
 def main():
     import urllib.parse  # noqa: F401  (search_total quotes queries)
@@ -1218,11 +1624,18 @@ def main():
         for item in data["stack"]:
             made.append(write(f"stack/{item['id']}-{theme}.svg",
                               stack_svg(item, theme)))
+        made.append(write(f"pause-{theme}.svg", pause_svg(theme)))
+    # Still copies of everything, for the Pause pill's page (STILL.md).
+    for name in list(made):
+        with open(os.path.join(ASSETS, name), encoding="utf-8") as fh:
+            write(f"still/{name}", stillify(fh.read()))
+    now_url = sync_now_link(stats, data)
     print(f"generated {len(made)} assets")
     print("  sites answering:",
           {k: v for k, v in stats["site_up"].items()})
     print("  now:", stats["now_project"]["name"]
           if stats["now_project"] else "fallback line")
+    print("  now link:", now_url)
     print("  commits 30d:", stats["commits_30d"],
           "· 12mo:", stats["commits_12mo"],
           "· merged PRs:", stats["merged_prs"],

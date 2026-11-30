@@ -1,17 +1,16 @@
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg"><img alt="hey, i'm nicholas sinn" src="assets/header-light.svg" width="100%"></picture>
 
 
-<a href="https://www.linkedin.com/in/nicholassinn/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-linkedin-dark.svg"><img alt="linkedin" src="assets/link-linkedin-light.svg"></picture></a>&nbsp;
-
-<a href="https://badgersupports.org"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-site-dark.svg"><img alt="badger supports" src="assets/link-site-light.svg"></picture></a>&nbsp;
-
-<a href="https://github.com/Badger-Gather"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-org-dark.svg"><img alt="badger gather on github" src="assets/link-org-light.svg"></picture></a>
+<a href="https://www.linkedin.com/in/nicholassinn/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-linkedin-dark.svg"><img alt="linkedin" src="assets/link-linkedin-light.svg"></picture></a>&nbsp;<a href="https://badgersupports.org"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-site-dark.svg"><img alt="badger supports" src="assets/link-site-light.svg"></picture></a>&nbsp;<a href="https://github.com/Badger-Gather"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-org-dark.svg"><img alt="badger gather on github" src="assets/link-org-light.svg"></picture></a>
 
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/badgers-dark.svg"><img alt="a pack of chubby badgers running across the page — more of them, running faster, in a busy month" src="assets/badgers-light.svg" width="100%"></picture>
 
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/now-dark.svg"><img alt="now: the project I most recently worked on" src="assets/now-light.svg" width="100%"></picture>
+<a href="STILL.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/pause-dark.svg"><img alt="Pause animations — open the still version of this page" src="assets/pause-light.svg"></picture></a>
+
+
+<a href="https://github.com/Badger-Gather/badgersupports"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/now-dark.svg"><img alt="now: the project I most recently worked on — click the badger to open it" src="assets/now-light.svg" width="100%"></picture></a>
 
 
 ### about
@@ -35,7 +34,7 @@ I'm interested in technology, public policy, and organizational leadership. I en
 ### achievements
 
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/achievements-dark.svg"><img alt="achievements: Pull Shark, YOLO, and the Pro highlight — a badger resting on the badges" src="assets/achievements-light.svg" width="100%"></picture>
+<a href="https://github.com/sinnnicholas?tab=achievements"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/achievements-dark.svg"><img alt="achievements: Pull Shark, YOLO, and the Pro highlight — a badger resting on the badges; click the badger to see them on GitHub" src="assets/achievements-light.svg" width="100%"></picture></a>
 
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/paws-dark.svg"><img alt="" src="assets/paws-light.svg" width="100%"></picture>
@@ -53,23 +52,7 @@ I'm interested in technology, public policy, and organizational leadership. I en
 ### stack
 
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack/js-dark.svg"><img alt="JavaScript" title="JavaScript" src="assets/stack/js-light.svg" height="88"></picture>&nbsp;
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack/html-dark.svg"><img alt="HTML" title="HTML" src="assets/stack/html-light.svg" height="88"></picture>&nbsp;
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack/css-dark.svg"><img alt="CSS" title="CSS" src="assets/stack/css-light.svg" height="88"></picture>&nbsp;
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack/postgres-dark.svg"><img alt="PostgreSQL" title="PostgreSQL" src="assets/stack/postgres-light.svg" height="88"></picture>&nbsp;
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack/appsscript-dark.svg"><img alt="Google Apps Script" title="Google Apps Script" src="assets/stack/appsscript-light.svg" height="88"></picture>&nbsp;
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack/netlify-dark.svg"><img alt="Netlify" title="Netlify" src="assets/stack/netlify-light.svg" height="88"></picture>&nbsp;
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack/githubactions-dark.svg"><img alt="GitHub Actions" title="GitHub Actions" src="assets/stack/githubactions-light.svg" height="88"></picture>&nbsp;
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack/workspace-dark.svg"><img alt="Google Workspace" title="Google Workspace" src="assets/stack/workspace-light.svg" height="88"></picture>&nbsp;
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack/git-dark.svg"><img alt="Git" title="Git" src="assets/stack/git-light.svg" height="88"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack/js-dark.svg"><img alt="JavaScript" title="JavaScript" src="assets/stack/js-light.svg" height="88"></picture>&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack/html-dark.svg"><img alt="HTML" title="HTML" src="assets/stack/html-light.svg" height="88"></picture>&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack/css-dark.svg"><img alt="CSS" title="CSS" src="assets/stack/css-light.svg" height="88"></picture>&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack/postgres-dark.svg"><img alt="PostgreSQL" title="PostgreSQL" src="assets/stack/postgres-light.svg" height="88"></picture>&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack/appsscript-dark.svg"><img alt="Google Apps Script" title="Google Apps Script" src="assets/stack/appsscript-light.svg" height="88"></picture>&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack/netlify-dark.svg"><img alt="Netlify" title="Netlify" src="assets/stack/netlify-light.svg" height="88"></picture>&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack/githubactions-dark.svg"><img alt="GitHub Actions" title="GitHub Actions" src="assets/stack/githubactions-light.svg" height="88"></picture>&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack/workspace-dark.svg"><img alt="Google Workspace" title="Google Workspace" src="assets/stack/workspace-light.svg" height="88"></picture>&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stack/git-dark.svg"><img alt="Git" title="Git" src="assets/stack/git-light.svg" height="88"></picture>
 
 
 ### Behind the Projects

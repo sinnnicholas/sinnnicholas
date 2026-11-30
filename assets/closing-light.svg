@@ -6,13 +6,60 @@
     @keyframes zfloat { 0% { opacity: 0; transform: translateY(0px); }
                         30% { opacity: 0.85; }
                         100% { opacity: 0; transform: translateY(-12px); } }
-    .sunrays { animation-name: sunspin; animation-duration: 240s;
-                animation-timing-function: linear;
-                animation-iteration-count: infinite; }
+
+    .sunhalo { animation-name: sunpulse; animation-duration: 5s;
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite;
+                animation-direction: alternate; }
+    @keyframes sunpulse { from { opacity: 0.05; transform: scale(0.93); }
+                         to { opacity: 0.17; transform: scale(1.08); } }
+    .sunrays { animation-name: sunspin, sunshimmer; animation-duration: 240s, 4.5s;
+                animation-timing-function: linear, ease-in-out;
+                animation-iteration-count: infinite, infinite;
+                animation-direction: normal, alternate; }
     @keyframes sunspin { to { transform: rotate(360deg); } }
+    @keyframes sunshimmer { from { opacity: 0.42; } to { opacity: 0.88; } }
+    .breathe { animation-name: breathe; animation-duration: 3.9s;
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite;
+                transform-box: fill-box; transform-origin: 50% 100%; }
+    @keyframes breathe { 0%, 100% { transform: scaleY(1) translateY(0px); }
+                         50% { transform: scaleY(1.028) translateY(-0.8px); } }
+    .look { animation-name: lookb; animation-duration: 6.3s;
+             animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite;
+             transform-box: fill-box; transform-origin: 50% 100%; }
+    @keyframes lookb { 0%, 100% { transform: rotate(0deg); }
+                       28% { transform: rotate(-1.8deg); }
+                       55% { transform: rotate(0deg) translateY(-1px); }
+                       78% { transform: rotate(1.5deg); } }
+    .frontsway { animation-name: frontsw; animation-duration: 5.1s;
+             animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite;
+             transform-box: fill-box; transform-origin: 50% 100%; }
+    @keyframes frontsw { 0%, 100% { transform: rotate(-1deg) translateY(0px); }
+                         50% { transform: rotate(1deg) translateY(-1.2px); } }
+    .sway { animation-name: swayb; animation-duration: 4.3s;
+             animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite; }
+    @keyframes swayb { 0%, 100% { transform: rotate(-3deg); }
+                       50% { transform: rotate(3deg); } }
+    .firefly { opacity: 0; animation-name: firefly;
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite; }
+    @keyframes firefly { 0%, 100% { opacity: 0; transform: translate(0px, 0px); }
+                         25% { opacity: 0.85; }
+                         50% { opacity: 0.25; transform: translate(9px, -7px); }
+                         75% { opacity: 0.9; }
+                         90% { opacity: 0.1; transform: translate(-6px, -3px); } }
+    .twinkle { animation-name: twinkle; animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite; }
+    @keyframes twinkle { 0%, 100% { opacity: 0.15; }
+                         50% { opacity: 0.65; } }
     @media (prefers-reduced-motion: reduce) {
-      .z, .sunrays { animation: none !important; }
+      .z, .sunrays, .sunhalo, .breathe, .look, .frontsway, .sway, .firefly, .twinkle { animation: none !important; }
       .z { opacity: 0.7; }
+      .firefly { opacity: 0.5; }
     }
   </style>
   <defs>
@@ -1868,7 +1915,12 @@
       <stop offset="100%" stop-color="#bf8700"/>
     </radialGradient>
   </defs>
-  <circle cx="72" cy="36" r="31" fill="#bf8700" opacity="0.10"/>
+  <circle class="sunhalo" cx="72" cy="36" r="31"
+     fill="#bf8700" opacity="0.10"
+     style="transform-origin:72px 36px"/>
+  <circle class="sunhalo" cx="72" cy="36" r="22"
+     fill="#bf8700" opacity="0.12"
+     style="transform-origin:72px 36px;animation-delay:-2.5s"/>
   <g class="sunrays" stroke="#bf8700" stroke-width="3.5"
      stroke-linecap="round" opacity="0.65"
      style="transform-origin:72px 36px">
@@ -1887,15 +1939,27 @@
   </g>
   <circle cx="72" cy="36" r="15" fill="url(#sun-close)"/>
   <circle cx="72" cy="36" r="11" fill="#ffd33d" opacity="0.5"/>
+  <circle class="twinkle" cx="210" cy="22" r="1.6" fill="#bf8700" style="animation-duration:3.4s;animation-delay:0.0s"/>
+  <circle class="twinkle" cx="388" cy="14" r="1.6" fill="#bf8700" style="animation-duration:4.2s;animation-delay:-1.4s"/>
+  <circle class="twinkle" cx="560" cy="26" r="1.6" fill="#bf8700" style="animation-duration:3.8s;animation-delay:-2.2s"/>
+  <circle class="twinkle" cx="690" cy="12" r="1.6" fill="#bf8700" style="animation-duration:4.6s;animation-delay:-0.8s"/>
+  <circle class="twinkle" cx="812" cy="30" r="1.6" fill="#bf8700" style="animation-duration:3.2s;animation-delay:-1.9s"/>
   <ellipse cx="150" cy="182" rx="330" ry="58" fill="#eaeef2"/>
   <ellipse cx="730" cy="186" rx="360" ry="62" fill="#dde3e9"/>
   <rect x="0" y="118" width="880" height="58" fill="#eaeef2" opacity="0.55"/>
   <g transform="translate(618 171) scale(1.100)"><use href="#bburrow"/></g>
-    <path d="M60 175 l4 -11 l4 11 l4 -9 l3 9 Z" fill="#1a7f37" opacity="0.45"/>
-    <path d="M215 175 l4 -11 l4 11 l4 -9 l3 9 Z" fill="#1a7f37" opacity="0.45"/>
-  <g transform="translate(168 162) scale(0.600 0.600)"><use href="#bf1"/></g>
-  <g transform="translate(322 168) scale(0.467)"><use href="#bfront"/></g>
-  <g transform="translate(618 169) scale(0.802 0.802)"><use href="#bf3"/></g>
+    <g class="sway" style="transform-box:fill-box;transform-origin:50% 100%;animation-delay:-0.0s"><path d="M60 175 l4 -11 l4 11 l4 -9 l3 9 Z" fill="#1a7f37" opacity="0.45"/></g>
+    <g class="sway" style="transform-box:fill-box;transform-origin:50% 100%;animation-delay:-0.9s"><path d="M215 175 l4 -11 l4 11 l4 -9 l3 9 Z" fill="#1a7f37" opacity="0.45"/></g>
+    <g class="sway" style="transform-box:fill-box;transform-origin:50% 100%;animation-delay:-1.8s"><path d="M420 175 l4 -11 l4 11 l4 -9 l3 9 Z" fill="#1a7f37" opacity="0.45"/></g>
+    <g class="sway" style="transform-box:fill-box;transform-origin:50% 100%;animation-delay:-2.7s"><path d="M770 175 l4 -11 l4 11 l4 -9 l3 9 Z" fill="#1a7f37" opacity="0.45"/></g>
+  <g class="look"><g transform="translate(168 162) scale(0.600 0.600)"><use href="#bf1"/></g></g>
+  <g class="frontsway"><g transform="translate(322 168) scale(0.467)"><use href="#bfront"/></g></g>
+  <g class="breathe"><g transform="translate(618 169) scale(0.802 0.802)"><use href="#bf3"/></g></g>
+  <circle class="firefly" cx="120" cy="96" r="2.2" fill="#bf8700" style="animation-duration:7.0s;animation-delay:-1.0s"/>
+  <circle class="firefly" cx="300" cy="74" r="2.2" fill="#bf8700" style="animation-duration:9.0s;animation-delay:-4.0s"/>
+  <circle class="firefly" cx="520" cy="92" r="2.2" fill="#bf8700" style="animation-duration:8.0s;animation-delay:-2.5s"/>
+  <circle class="firefly" cx="760" cy="66" r="2.2" fill="#bf8700" style="animation-duration:10.0s;animation-delay:-6.0s"/>
+  <circle class="firefly" cx="845" cy="110" r="2.2" fill="#bf8700" style="animation-duration:7.5s;animation-delay:-3.0s"/>
   <text class="z" x="682" y="110" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14"
         font-weight="700" fill="#59636e">Z</text>
   <text class="z" style="animation-delay:1.2s" x="698" y="96"

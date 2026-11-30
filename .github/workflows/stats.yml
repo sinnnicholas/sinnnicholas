@@ -1,7 +1,9 @@
 name: stats refresh
 
 # Rebuilds every image on the profile page from scripts/data.json and
-# live data, then commits the changed assets back. Modelled on
+# live data, then commits the changed assets back, together with the
+# "now" strip's link in README.md and STILL.md, which the build
+# re-aims at the project the strip names. Modelled on
 # qwelpl's stats workflow. Each run re-checks the three live sites for
 # the project cards' status dots, recounts activity and languages,
 # re-aims the "now" line at the most recently pushed project, resizes
@@ -46,6 +48,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add assets
+          git add assets README.md STILL.md
           git diff --cached --quiet || git commit -m "stats refresh"
           git push

@@ -4,19 +4,97 @@
                animation-iteration-count: infinite; }
     @keyframes runx { from { transform: translateX(-230px); }
                       to { transform: translateX(1010px); } }
-    .bob { animation-name: bob; animation-timing-function: ease-in-out;
-            animation-iteration-count: infinite; }
-    @keyframes bob { 0%, 100% { transform: translateY(0px); }
-                     35% { transform: translateY(-5px); }
-                     60% { transform: translateY(0px); }
-                     82% { transform: translateY(-2.5px); } }
+    .bob0 { animation-name: bob0;
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite; }
+    @keyframes bob0 { 0%, 100% { transform: translateY(0px) rotate(0deg); }
+                     35% { transform: translateY(-5.0px) rotate(-1.0deg); }
+                     60% { transform: translateY(0px) rotate(0.6deg); }
+                     82% { transform: translateY(-2.2px) rotate(0deg); } }
+    .shadow0 { animation-name: shadow0;
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite; }
+    @keyframes shadow0 { 0%, 60%, 100% { transform: scaleX(1); opacity: 0.17; }
+                     35% { transform: scaleX(0.8); opacity: 0.10; }
+                     82% { transform: scaleX(0.9); opacity: 0.13; } }
+    .bob1 { animation-name: bob1;
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite; }
+    @keyframes bob1 { 0%, 100% { transform: translateY(0px) rotate(0deg); }
+                     35% { transform: translateY(-3.2px) rotate(-1.5deg); }
+                     60% { transform: translateY(0px) rotate(0.9deg); }
+                     82% { transform: translateY(-1.4px) rotate(0deg); } }
+    .shadow1 { animation-name: shadow1;
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite; }
+    @keyframes shadow1 { 0%, 60%, 100% { transform: scaleX(1); opacity: 0.17; }
+                     35% { transform: scaleX(0.8); opacity: 0.10; }
+                     82% { transform: scaleX(0.9); opacity: 0.13; } }
+    .bob2 { animation-name: bob2;
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite; }
+    @keyframes bob2 { 0%, 100% { transform: translateY(0px) rotate(0deg); }
+                     35% { transform: translateY(-6.4px) rotate(-2.0deg); }
+                     60% { transform: translateY(0px) rotate(1.2deg); }
+                     82% { transform: translateY(-2.9px) rotate(0deg); } }
+    .shadow2 { animation-name: shadow2;
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite; }
+    @keyframes shadow2 { 0%, 60%, 100% { transform: scaleX(1); opacity: 0.17; }
+                     35% { transform: scaleX(0.8); opacity: 0.10; }
+                     82% { transform: scaleX(0.9); opacity: 0.13; } }
+    .bob3 { animation-name: bob3;
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite; }
+    @keyframes bob3 { 0%, 100% { transform: translateY(0px) rotate(0deg); }
+                     35% { transform: translateY(-4.2px) rotate(-1.0deg); }
+                     60% { transform: translateY(0px) rotate(0.6deg); }
+                     82% { transform: translateY(-1.9px) rotate(0deg); } }
+    .shadow3 { animation-name: shadow3;
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite; }
+    @keyframes shadow3 { 0%, 60%, 100% { transform: scaleX(1); opacity: 0.17; }
+                     35% { transform: scaleX(0.8); opacity: 0.10; }
+                     82% { transform: scaleX(0.9); opacity: 0.13; } }
+    .bob4 { animation-name: bob4;
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite; }
+    @keyframes bob4 { 0%, 100% { transform: translateY(0px) rotate(0deg); }
+                     35% { transform: translateY(-5.6px) rotate(-1.5deg); }
+                     60% { transform: translateY(0px) rotate(0.9deg); }
+                     82% { transform: translateY(-2.5px) rotate(0deg); } }
+    .shadow4 { animation-name: shadow4;
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite; }
+    @keyframes shadow4 { 0%, 60%, 100% { transform: scaleX(1); opacity: 0.17; }
+                     35% { transform: scaleX(0.8); opacity: 0.10; }
+                     82% { transform: scaleX(0.9); opacity: 0.13; } }
     .pose { opacity: 0; animation-name: cyc; animation-timing-function: steps(1, end);
              animation-iteration-count: infinite; }
     @keyframes cyc { 0% { opacity: 1; } 25% { opacity: 0; } 100% { opacity: 0; } }
-    .sunrays { animation-name: sunspin; animation-duration: 240s;
-                animation-timing-function: linear;
-                animation-iteration-count: infinite; }
+    .dust { opacity: 0; animation-name: dustp;
+             animation-timing-function: ease-out;
+             animation-iteration-count: infinite; }
+    @keyframes dustp { 0% { opacity: 0; transform: translate(0px, 0px) scale(0.6); }
+                       22% { opacity: 0.5; }
+                       100% { opacity: 0; transform: translate(-48px, -11px) scale(1.7); } }
+    .kick { animation-name: kickbend; animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite; }
+    @keyframes kickbend { 0%, 55%, 100% { transform: rotate(0deg); }
+                          75% { transform: rotate(-17deg); } }
+
+    .sunhalo { animation-name: sunpulse; animation-duration: 5s;
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite;
+                animation-direction: alternate; }
+    @keyframes sunpulse { from { opacity: 0.05; transform: scale(0.93); }
+                         to { opacity: 0.17; transform: scale(1.08); } }
+    .sunrays { animation-name: sunspin, sunshimmer; animation-duration: 240s, 4.5s;
+                animation-timing-function: linear, ease-in-out;
+                animation-iteration-count: infinite, infinite;
+                animation-direction: normal, alternate; }
     @keyframes sunspin { to { transform: rotate(360deg); } }
+    @keyframes sunshimmer { from { opacity: 0.42; } to { opacity: 0.88; } }
     .cloud { animation-name: drift; animation-timing-function: linear;
               animation-iteration-count: infinite; }
     @keyframes drift { from { transform: translateX(-170px); }
@@ -24,15 +102,26 @@
     .bird { opacity: 0; animation-name: birdfly; animation-duration: 52s;
              animation-timing-function: linear;
              animation-iteration-count: infinite; }
-    @keyframes birdfly { 0% { transform: translate(-60px, 66px); opacity: 0; }
-                         5% { opacity: 0.55; }
-                         30% { transform: translate(950px, 36px); opacity: 0.55; }
-                         34% { transform: translate(1030px, 34px); opacity: 0; }
-                         100% { transform: translate(1030px, 34px); opacity: 0; } }
+    @keyframes birdfly { 0% { transform: translate(-60px, 74px) rotate(2deg); opacity: 0; }
+                         4% { opacity: 0.6; }
+                         13% { transform: translate(120px, 48px) rotate(-6deg); opacity: 0.6; }
+                         26% { transform: translate(300px, 70px) rotate(4deg); }
+                         39% { transform: translate(480px, 42px) rotate(-6deg); }
+                         53% { transform: translate(660px, 66px) rotate(3deg); }
+                         66% { transform: translate(830px, 47px) rotate(-3deg); opacity: 0.6; }
+                         72% { transform: translate(950px, 58px) rotate(0deg); opacity: 0; }
+                         100% { transform: translate(950px, 58px); opacity: 0; } }
+    .flap { animation-name: flap; animation-duration: 0.85s;
+             animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite;
+             transform-box: fill-box; transform-origin: center; }
+    @keyframes flap { 0%, 100% { transform: scaleY(1) rotate(0deg); }
+                      50% { transform: scaleY(0.3) rotate(-5deg); } }
     @media (prefers-reduced-motion: reduce) {
-      .runner, .bob, .pose, .sunrays, .cloud, .bird { animation: none !important; }
+      .runner, .pose, .sunrays, .sunhalo, .cloud, .bird, .flap, .dust, .kick,
+      [class^="bob"], [class^="shadow"] { animation: none !important; }
       .pose { opacity: 0; } .p0 { opacity: 1; }
-      .bird { opacity: 0; }
+      .bird, .dust { opacity: 0; }
     }
   </style>
   <defs>
@@ -976,7 +1065,12 @@
       <stop offset="100%" stop-color="#bf8700"/>
     </radialGradient>
   </defs>
-  <circle cx="792" cy="44" r="39" fill="#bf8700" opacity="0.10"/>
+  <circle class="sunhalo" cx="792" cy="44" r="39"
+     fill="#bf8700" opacity="0.10"
+     style="transform-origin:792px 44px"/>
+  <circle class="sunhalo" cx="792" cy="44" r="28"
+     fill="#bf8700" opacity="0.12"
+     style="transform-origin:792px 44px;animation-delay:-2.5s"/>
   <g class="sunrays" stroke="#bf8700" stroke-width="3.5"
      stroke-linecap="round" opacity="0.65"
      style="transform-origin:792px 44px">
@@ -1012,8 +1106,10 @@
     </g>
   </g>
   <g class="bird">
-    <path d="M0 0 Q6 -7 12 0 Q18 -7 24 0" stroke="#59636e"
-          stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <g class="flap">
+      <path d="M0 0 Q6 -7 12 0 Q18 -7 24 0" stroke="#59636e"
+            stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    </g>
   </g>
   <ellipse cx="140" cy="238" rx="330" ry="62" fill="#eaeef2"/>
   <ellipse cx="720" cy="242" rx="360" ry="66" fill="#dde3e9"/>
@@ -1028,7 +1124,16 @@
     <g class="runner" style="animation-duration:22.0s;animation-delay:-13.0s">
       <g transform="translate(0 158)">
         <g transform="scale(0.55)">
-          <g class="bob" style="animation-duration:0.68s;animation-delay:-0.068s">
+          <ellipse class="shadow0" cx="0" cy="3" rx="60" ry="6"
+            fill="#000000" opacity="0.17"
+            style="transform-box:fill-box;transform-origin:center;animation-duration:0.68s;animation-delay:-0.068s"/>
+          <circle class="dust" cx="-52" cy="-3" r="3.5" fill="#b09a72" style="animation-duration:0.68s;animation-delay:-0.068s"/>
+          <circle class="dust" cx="-66" cy="-3" r="4.8" fill="#b09a72" style="animation-duration:0.68s;animation-delay:-0.295s"/>
+          <circle class="dust" cx="-80" cy="-3" r="6.1" fill="#b09a72" style="animation-duration:0.68s;animation-delay:-0.521s"/>
+          <path class="kick" d="M-40 0 l-3 -12 l-1 12 l-4 -10 l1 10 Z"
+            fill="#1a7f37" opacity="0.55"
+            style="transform-box:fill-box;transform-origin:50% 100%;animation-duration:0.68s;animation-delay:-0.068s"/>
+          <g class="bob0" style="animation-duration:0.68s;animation-delay:-0.068s">
           <use href="#bf0" class="pose p0" style="animation-duration:0.68s;animation-delay:-0.068s"/>
           <use href="#bf1" class="pose p1" style="animation-duration:0.68s;animation-delay:-0.238s"/>
           <use href="#bf2" class="pose p2" style="animation-duration:0.68s;animation-delay:-0.408s"/>
@@ -1040,7 +1145,16 @@
     <g class="runner" style="animation-duration:17.5s;animation-delay:-8.0s">
       <g transform="translate(0 176)">
         <g transform="scale(0.72)">
-          <g class="bob" style="animation-duration:0.60s;animation-delay:-0.210s">
+          <ellipse class="shadow1" cx="0" cy="3" rx="60" ry="6"
+            fill="#000000" opacity="0.17"
+            style="transform-box:fill-box;transform-origin:center;animation-duration:1.20s;animation-delay:-0.420s"/>
+          <circle class="dust" cx="-52" cy="-3" r="3.5" fill="#b09a72" style="animation-duration:1.20s;animation-delay:-0.420s"/>
+          <circle class="dust" cx="-66" cy="-3" r="4.8" fill="#b09a72" style="animation-duration:1.20s;animation-delay:-0.820s"/>
+          <circle class="dust" cx="-80" cy="-3" r="6.1" fill="#b09a72" style="animation-duration:1.20s;animation-delay:-1.220s"/>
+          <path class="kick" d="M-40 0 l-3 -12 l-1 12 l-4 -10 l1 10 Z"
+            fill="#1a7f37" opacity="0.55"
+            style="transform-box:fill-box;transform-origin:50% 100%;animation-duration:1.20s;animation-delay:-0.420s"/>
+          <g class="bob1" style="animation-duration:1.20s;animation-delay:-0.420s">
           <use href="#bf0" class="pose p0" style="animation-duration:0.60s;animation-delay:-0.210s"/>
           <use href="#bf1" class="pose p1" style="animation-duration:0.60s;animation-delay:-0.360s"/>
           <use href="#bf2" class="pose p2" style="animation-duration:0.60s;animation-delay:-0.510s"/>
@@ -1052,7 +1166,16 @@
     <g class="runner" style="animation-duration:15.0s;animation-delay:-11.0s">
       <g transform="translate(0 192)">
         <g transform="scale(0.85)">
-          <g class="bob" style="animation-duration:0.58s;animation-delay:-0.290s">
+          <ellipse class="shadow2" cx="0" cy="3" rx="60" ry="6"
+            fill="#000000" opacity="0.17"
+            style="transform-box:fill-box;transform-origin:center;animation-duration:0.58s;animation-delay:-0.290s"/>
+          <circle class="dust" cx="-52" cy="-3" r="3.5" fill="#b09a72" style="animation-duration:0.58s;animation-delay:-0.290s"/>
+          <circle class="dust" cx="-66" cy="-3" r="4.8" fill="#b09a72" style="animation-duration:0.58s;animation-delay:-0.483s"/>
+          <circle class="dust" cx="-80" cy="-3" r="6.1" fill="#b09a72" style="animation-duration:0.58s;animation-delay:-0.677s"/>
+          <path class="kick" d="M-40 0 l-3 -12 l-1 12 l-4 -10 l1 10 Z"
+            fill="#1a7f37" opacity="0.55"
+            style="transform-box:fill-box;transform-origin:50% 100%;animation-duration:0.58s;animation-delay:-0.290s"/>
+          <g class="bob2" style="animation-duration:0.58s;animation-delay:-0.290s">
           <use href="#bf0" class="pose p0" style="animation-duration:0.58s;animation-delay:-0.290s"/>
           <use href="#bf1" class="pose p1" style="animation-duration:0.58s;animation-delay:-0.435s"/>
           <use href="#bf2" class="pose p2" style="animation-duration:0.58s;animation-delay:-0.000s"/>
@@ -1064,7 +1187,16 @@
     <g class="runner" style="animation-duration:13.0s;animation-delay:-3.0s">
       <g transform="translate(0 205)">
         <g transform="scale(1.00)">
-          <g class="bob" style="animation-duration:0.55s;animation-delay:-0.000s">
+          <ellipse class="shadow3" cx="0" cy="3" rx="60" ry="6"
+            fill="#000000" opacity="0.17"
+            style="transform-box:fill-box;transform-origin:center;animation-duration:1.10s;animation-delay:-0.000s"/>
+          <circle class="dust" cx="-52" cy="-3" r="3.5" fill="#b09a72" style="animation-duration:1.10s;animation-delay:-0.000s"/>
+          <circle class="dust" cx="-66" cy="-3" r="4.8" fill="#b09a72" style="animation-duration:1.10s;animation-delay:-0.367s"/>
+          <circle class="dust" cx="-80" cy="-3" r="6.1" fill="#b09a72" style="animation-duration:1.10s;animation-delay:-0.733s"/>
+          <path class="kick" d="M-40 0 l-3 -12 l-1 12 l-4 -10 l1 10 Z"
+            fill="#1a7f37" opacity="0.55"
+            style="transform-box:fill-box;transform-origin:50% 100%;animation-duration:1.10s;animation-delay:-0.000s"/>
+          <g class="bob3" style="animation-duration:1.10s;animation-delay:-0.000s">
           <use href="#bf0" class="pose p0" style="animation-duration:0.55s;animation-delay:-0.000s"/>
           <use href="#bf1" class="pose p1" style="animation-duration:0.55s;animation-delay:-0.138s"/>
           <use href="#bf2" class="pose p2" style="animation-duration:0.55s;animation-delay:-0.275s"/>
@@ -1076,7 +1208,16 @@
     <g class="runner" style="animation-duration:11.5s;animation-delay:-6.5s">
       <g transform="translate(0 222)">
         <g transform="scale(1.15)">
-          <g class="bob" style="animation-duration:0.50s;animation-delay:-0.100s">
+          <ellipse class="shadow4" cx="0" cy="3" rx="60" ry="6"
+            fill="#000000" opacity="0.17"
+            style="transform-box:fill-box;transform-origin:center;animation-duration:0.50s;animation-delay:-0.100s"/>
+          <circle class="dust" cx="-52" cy="-3" r="3.5" fill="#b09a72" style="animation-duration:0.50s;animation-delay:-0.100s"/>
+          <circle class="dust" cx="-66" cy="-3" r="4.8" fill="#b09a72" style="animation-duration:0.50s;animation-delay:-0.267s"/>
+          <circle class="dust" cx="-80" cy="-3" r="6.1" fill="#b09a72" style="animation-duration:0.50s;animation-delay:-0.433s"/>
+          <path class="kick" d="M-40 0 l-3 -12 l-1 12 l-4 -10 l1 10 Z"
+            fill="#1a7f37" opacity="0.55"
+            style="transform-box:fill-box;transform-origin:50% 100%;animation-duration:0.50s;animation-delay:-0.100s"/>
+          <g class="bob4" style="animation-duration:0.50s;animation-delay:-0.100s">
           <use href="#bf0" class="pose p0" style="animation-duration:0.50s;animation-delay:-0.100s"/>
           <use href="#bf1" class="pose p1" style="animation-duration:0.50s;animation-delay:-0.225s"/>
           <use href="#bf2" class="pose p2" style="animation-duration:0.50s;animation-delay:-0.350s"/>

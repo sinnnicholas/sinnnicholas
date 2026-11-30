@@ -1,4 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="424" height="136" viewBox="0 0 424 136" role="img">
+  <style>
+    .barsheen { animation-name: barsheen; animation-duration: 7.5s;
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite; }
+    @keyframes barsheen { 0%, 60% { transform: translateX(-30px); }
+                          90%, 100% { transform: translateX(430px); } }
+    @media (prefers-reduced-motion: reduce) {
+      .barsheen { animation: none !important; opacity: 0; }
+    }
+  </style>
   <rect x="0.5" y="0.5" width="423" height="135" rx="8"
         fill="#ffffff" stroke="#d0d7de"/>
   <text x="16" y="28" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600"
@@ -11,6 +21,8 @@
   <rect x="355.9" y="44" width="40.8" height="10" fill="#663399"/>
   <rect x="396.6" y="44" width="9.0" height="10" fill="#3572a5"/>
   <rect x="405.6" y="44" width="2.0" height="10" fill="#8b949e"/>
+    <rect class="barsheen" x="0" y="44" width="22" height="10"
+          fill="#ffffff" opacity="0.35"/>
   </g>
   <circle cx="20" cy="80" r="4" fill="#f1e05a"/>
   <text x="30" y="84" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2328">JavaScript <tspan fill="#59636e">73.5%</tspan></text>

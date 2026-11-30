@@ -1,9 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="104" height="93" viewBox="0 0 104 93" role="img">
+  <style>
+    .stackicon { animation-name: stackf; animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite; }
+    @keyframes stackf { 0%, 100% { transform: translateY(0px); }
+                        50% { transform: translateY(-2.4px); } }
+    @media (prefers-reduced-motion: reduce) {
+      .stackicon { animation: none !important; }
+    }
+  </style>
   <rect x="0.5" y="0.5" width="103" height="92" rx="10"
         fill="#ffffff" stroke="#d0d7de"/>
   <g transform="translate(28 8)">
+    <g class="stackicon" style="animation-duration:4.50s;animation-delay:-1.6s">
   <rect width="48" height="48" rx="10" fill="#2088ff"/>
   <polygon points="20,15 34,24 20,33" fill="#ffffff"/>
+    </g>
   </g>
   <text x="52" y="72" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2328" text-anchor="middle">GitHub</text>
   <text x="52" y="85" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2328" text-anchor="middle">Actions</text>

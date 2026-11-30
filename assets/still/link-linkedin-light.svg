@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="104" height="30" viewBox="0 0 104 30" role="img">
+  <style>
+    .sheen { animation-name: sheenmove; animation-duration: 7s;
+              animation-timing-function: ease-in-out;
+              animation-iteration-count: infinite; }
+    @keyframes sheenmove { 0%, 55% { transform: translateX(-26px); }
+                           85%, 100% { transform: translateX(130px); } }
+    @media (prefers-reduced-motion: reduce) {
+      .sheen { animation: none !important; opacity: 0; }
+    }
+  </style>
+  <defs>
+    <clipPath id="pillclip"><rect x="0.5" y="0.5" width="103" height="29" rx="15"/></clipPath>
+  </defs>
+  <rect x="0.5" y="0.5" width="103" height="29" rx="15"
+        fill="#ffffff" stroke="#d0d7de"/>
+  <g clip-path="url(#pillclip)">
+    <rect class="sheen" x="0" y="0" width="16" height="30"
+          fill="#1f2328" opacity="0.07"
+          style="animation-delay:-3s"/>
+  </g>
+  <rect x="7" y="7" width="16" height="16" rx="4" fill="#0a66c2"/>
+  <text x="15" y="19" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9" font-weight="700"
+        fill="#ffffff" text-anchor="middle">in</text>
+  <text x="29" y="20" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13"
+        fill="#1f2328">LinkedIn</text>
+
+  <style>
+    * { animation: none !important; transition: none !important; }
+    .pose { opacity: 0; } .p0 { opacity: 1; }
+    .bird, .dust, .sheen, .barsheen { opacity: 0; }
+    .z { opacity: 0.7; } .firefly { opacity: 0.5; }
+  </style>
+</svg>
+

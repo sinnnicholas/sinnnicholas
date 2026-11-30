@@ -1,9 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="104" height="80" viewBox="0 0 104 80" role="img">
+  <style>
+    .stackicon { animation-name: stackf; animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite; }
+    @keyframes stackf { 0%, 100% { transform: translateY(0px); }
+                        50% { transform: translateY(-2.4px); } }
+    @media (prefers-reduced-motion: reduce) {
+      .stackicon { animation: none !important; }
+    }
+  </style>
   <rect x="0.5" y="0.5" width="103" height="79" rx="10"
         fill="#ffffff" stroke="#d0d7de"/>
   <g transform="translate(28 8)">
+    <g class="stackicon" style="animation-duration:3.95s;animation-delay:-0.3s">
   <rect width="48" height="48" rx="10" fill="#00ad9f"/>
   <text x="24" y="31" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">N</text>
+    </g>
   </g>
   <text x="52" y="72" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2328" text-anchor="middle">Netlify</text>
 </svg>
