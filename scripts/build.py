@@ -152,6 +152,29 @@ Version 8 (Nicholas's feedback on the live page, 29 Nov 2026):
    between them;
 5. four more stack tiles in the same style: Node.js, Python,
    Cloudflare (a drawn cloud) and GitHub.
+
+Version 9 (Nicholas, 29 Nov 2026, on v8's footer: "the footer
+badgers are now slop... you just put together random elements
+together on top of them"):
+1. the closing scene's three badgers are rebuilt as jointed rigs.
+   The v7/v8 paws were overlays on flattened traced drawings —
+   detached paw shapes, claw strokes and dust pasted on top — and
+   no tuning could make them read as limbs. Each badger is now
+   drawn from its own parts (body, head, limb segments with a
+   joint cap drawn into every segment), and each acting paw is the
+   end of a two-segment limb chain animated by rotation at the
+   real pivots: the sitter's hind leg unfolds at hip and stifle to
+   scratch its neck, head tilting in a beat later, the body
+   dipping in anticipation and every return overshooting before it
+   settles; the front badger's arm cocks back, plants and rakes at
+   shoulder and elbow while its body pitches onto the stroke; the
+   sleeper's front leg presses and drags its foot along the
+   ground, and bends at the elbow to stay planted while the body
+   stretches. All dust and detached parts are removed.
+2. the paw-print divider now prints the Public website's own
+   badger track (PAWPRINT_D, copied verbatim — five toes with
+   claw marks, one broad pad), the same artwork as the repo
+   README trails, in place of the ellipse-cluster print.
 """
 
 import json
@@ -1527,6 +1550,244 @@ def calendar_svg(stats, theme_name):
 
 # ---------------------------------------------------------------- closing
 
+# The closing scene's badgers are drawn as jointed rigs (v9). Each
+# badger is built from its own drawn parts — body, head, and limb
+# segments that overlap at the joints — and every moving paw is the
+# end of a limb chain: a segment group pivots at the shoulder or hip,
+# the next segment hangs from its end and pivots at the elbow or
+# stifle, and the foot hangs from the ankle. Nothing is pasted on:
+# there are no loose paw shapes, no claw strokes floating off a limb,
+# and no dust — the motion itself, played at the joint pivots with
+# anticipation before each action and a small overshoot as it
+# settles, is what sells it. The traced poses the earlier versions
+# animated are single flattened drawings; their "moving paws" could
+# only ever be overlays, which is why they read as spare parts.
+
+FUR = "#7a7164"        # the badgers' body colour, from the traced art
+FUR_DK = "#6e6357"     # near limbs: the same fur, a shade darker
+FUR_FAR = "#5d5348"    # far-side feet
+FUR_LT = "#bdb5a4"     # the light back highlight of the traced art
+DARK = "#4a3e3a"       # stripes and paws
+CREAM = "#e7e0cd"      # belly, chest and muzzle
+CREAM_DK = "#d9d0ba"   # toe-groove detail on a dark paw
+NOSE = "#2b2320"
+
+
+def _seg(cls, length, width, fill, deco="", inner=""):
+    """One limb segment, drawn hanging straight down from its joint
+    at (0, 0): a tapered shaft to the next joint at (0, length), and
+    a rounded cap disc centred on the joint — the cap is part of the
+    segment, so the joint stays covered at any angle. `deco` is extra
+    drawing that belongs to the segment (a cream patch on a thigh);
+    `inner` is the next segment's joint group, nested inside so it
+    is carried by this segment's rotation. The animated group
+    carries its exact transform-origin — the joint — inline: the
+    content's bounding box starts at (-width/2, -width/2) by
+    construction (the cap disc sets both), so the origin in px from
+    that corner is (width/2, width/2)."""
+    w2 = width * 0.7
+    return (
+        f'<g class="{cls}" style="transform-box:fill-box;'
+        f'transform-origin:{width / 2:.1f}px {width / 2:.1f}px">'
+        f'<path d="M {-width / 2:.1f} -1 L {-w2 / 2:.1f} {length} '
+        f'Q 0 {length + 3:.1f} {w2 / 2:.1f} {length} '
+        f'L {width / 2:.1f} -1 Q 0 {-width / 2 - 1:.1f} '
+        f'{-width / 2:.1f} -1 Z" fill="{fill}"/>'
+        f'<circle cx="0" cy="0" r="{width / 2:.1f}" fill="{fill}"/>'
+        f"{deco}{inner}</g>"
+    )
+
+
+def _foot(cls, plen, fill):
+    """A foot drawn as one shape with the ankle at (0, 0): it
+    extends forward (+x) from the ankle with its sole 2.2 below it,
+    and its toe grooves are detail lines of the foot itself. With a
+    class it is an animated wrist joint (origin at the ankle: the
+    shape's bounding box starts at (-2.6, -1.6) by construction);
+    with cls=None it is a plain group, fixed in its chain."""
+    body = (
+        f'<path d="M -2.5 -1.6 L {plen} -1.1 Q {plen + 2.4} -0.2 '
+        f'{plen} 1.5 L -1.2 2.2 Q -3.4 0.4 -2.5 -1.6 Z" fill="{fill}"/>'
+        f'<path d="M {plen * 0.45:.1f} -0.7 l 0.3 1.8 '
+        f'M {plen * 0.72:.1f} -0.6 l 0.3 1.7" stroke="{CREAM_DK}" '
+        f'stroke-width="0.9" fill="none" stroke-linecap="round" '
+        f'opacity="0.55"/>'
+    )
+    if cls is None:
+        return f"<g>{body}</g>"
+    return (
+        f'<g class="{cls}" style="transform-box:fill-box;'
+        f'transform-origin:2.6px 1.6px">{body}</g>'
+    )
+
+
+def _joint(x, y, rot, inner):
+    """Place a joint: a static group that positions the joint point
+    and applies the limb's rest-pose angle; the animated segment
+    group inside adds its motion on top of that angle."""
+    return (f'<g transform="translate({x:.1f} {y:.1f}) '
+            f'rotate({rot:.1f})">{inner}</g>')
+
+
+def _grooves(x, y):
+    """Two toe grooves on a static dark paw — detail of the paw
+    itself, drawn with it, never a separate floating shape."""
+    return (
+        f'<path d="M {x} {y} l 0.3 1.7 M {x + 2.8} {y - 0.1} l 0.3 1.7" '
+        f'stroke="{CREAM_DK}" stroke-width="0.9" fill="none" '
+        f'stroke-linecap="round" opacity="0.55"/>'
+    )
+
+
+def sitter_badger():
+    """The sitter, in profile facing right, drawn as a rig in a
+    local frame with the ground at y=0: body and head, a static near
+    front leg, and a two-segment hind leg (thigh from the hip, shin
+    from the stifle, foot from the ankle) that lifts to scratch the
+    badger's neck. Local spans: x -33..35, y -59..0."""
+    head = _joint(12, -38, 0, f"""
+      <g class="sithead" style="transform-box:fill-box;transform-origin:11px 21px">
+        <circle cx="-5" cy="-15" r="4.6" fill="{FUR_FAR}"/>
+        <circle cx="-5" cy="-15" r="2.2" fill="{FUR_LT}"/>
+        <path d="M-9 2 C-11 -8 -6 -17 3 -19 C12 -21 20 -16 22 -8 L23 -2
+                 C23 2 19 4 14 4 L-2 4 C-6 4 -8 3 -9 2 Z" fill="{FUR}"/>
+        <path d="M-6 -14 C0 -18 9 -18 14 -14 C7 -15 -1 -14 -6 -11 Z"
+              fill="{FUR_LT}" opacity="0.8"/>
+        <path d="M5 -6 C11 -8 19 -6 22 -2 C23 1 20 4 14 4 L3 4
+                 C1 1 2 -4 5 -6 Z" fill="{CREAM}"/>
+        <path d="M-7 -13 C0 -16 9 -14 14 -9 L16 -5 C9 -8 1 -8 -4 -5
+                 C-7 -7 -8 -10 -7 -13 Z" fill="{DARK}"/>
+        <circle cx="8" cy="-7.5" r="1.9" fill="{NOSE}"/>
+        <circle cx="8.7" cy="-8.2" r="0.65" fill="#ffffff" opacity="0.85"/>
+        <ellipse cx="21.6" cy="-1.2" rx="2.5" ry="1.9" fill="{NOSE}"/>
+      </g>""")
+    thigh = _joint(-14, -22, -38, _seg(
+        "thigh", 14, 10, FUR_DK,
+        deco=(f'<ellipse cx="1.5" cy="9" rx="3" ry="4.4" '
+              f'transform="rotate(15 1.5 9)" fill="{CREAM}" '
+              f'opacity="0.8"/>'),
+        inner=_joint(0, 14, 62, _seg(
+            "shin", 10, 8, FUR_DK,
+            inner=_joint(0, 10, -24, _foot("sitfoot", 7.5, DARK))))))
+    return f"""
+  <g transform="translate(165 162)"><g class="sitbody">
+    <path d="M-25 -12 C-31 -10 -33 -5 -30 -2 C-26 0 -22 -2 -21 -5
+             C-20 -8 -22 -11 -25 -12 Z" fill="{FUR_DK}"/>
+    <path d="M-24 0 C-30 -12 -29 -28 -20 -39 C-11 -49 4 -51 13 -45
+             C21 -39 23 -27 21 -16 C20 -7 18 -2 16 0 Z" fill="{FUR}"/>
+    <path d="M-19 -40 C-10 -48 3 -49 11 -44 C2 -45 -9 -44 -16 -37 Z"
+          fill="{FUR_LT}" opacity="0.85"/>
+    <path d="M13 -45 C21 -39 23 -27 21 -16 C20 -7 18 -2 16 0 L7 0
+             C11 -13 12 -29 13 -45 Z" fill="{CREAM}"/>
+    <ellipse cx="-16" cy="-1.9" rx="5.2" ry="2.1" fill="{FUR_FAR}"/>
+    <ellipse cx="8" cy="-2" rx="4.8" ry="2" fill="{FUR_FAR}"/>
+    <circle cx="17" cy="-26" r="4.4" fill="{FUR}"/>
+    <path d="M13.2 -26 C13 -17 13.4 -7 14.2 -2.4 L20.8 -2.4
+             C21.4 -7 21.4 -17 20.8 -26 Q17 -28.6 13.2 -26 Z" fill="{FUR}"/>
+    <ellipse cx="17.4" cy="-2.2" rx="5.4" ry="2.2" fill="{DARK}"/>
+    {_grooves(15.8, -3.1)}
+    {head}
+    {thigh}
+  </g></g>"""
+
+
+def front_badger():
+    """The front-facing badger, drawn as a rig in a local frame with
+    the ground at y=0: a round body with the face and cream front
+    drawn on it, one static paw, and a two-segment digging arm
+    (upper arm from the shoulder, forearm from the elbow, foot from
+    the ankle) on the viewer's right. Local spans: x -22..24,
+    y -52..0."""
+    arm = _joint(13, -21, -12, _seg(
+        "digupper", 10, 8.5, FUR_DK,
+        inner=_joint(0, 10, 18, _seg(
+            "digfore", 9, 7.5, FUR_DK,
+            inner=_joint(0, 9, -6, _foot(None, 6.5, DARK))))))
+    return f"""
+  <g transform="translate(322 168)"><g class="frontshift"><g class="frontbob"><g class="digbody">
+    <path d="M-18 -40 C-19 -47 -16 -51 -12 -50 C-8 -49 -7 -44 -9 -39 Z"
+          fill="{FUR_FAR}"/>
+    <path d="M18 -40 C19 -47 16 -51 12 -50 C8 -49 7 -44 9 -39 Z"
+          fill="{FUR_FAR}"/>
+    <path d="M-21 0 C-22 -18 -18 -38 -9 -47 C-4 -52 4 -52 9 -47
+             C18 -38 22 -18 21 0 Z" fill="{FUR}"/>
+    <path d="M-13 -45 C-6 -50 6 -50 13 -45 C6 -47 -6 -47 -13 -45 Z"
+          fill="{FUR_LT}" opacity="0.85"/>
+    <path d="M-16 -45 C-10 -44 -7 -36 -7 -26 C-7 -18 -9 -10 -12 -5
+             C-15 -12 -17 -28 -16 -45 Z" fill="{DARK}"/>
+    <path d="M16 -45 C10 -44 7 -36 7 -26 C7 -18 9 -10 12 -5
+             C15 -12 17 -28 16 -45 Z" fill="{DARK}"/>
+    <path d="M-6 -47 C-2 -49 2 -49 6 -47 C7 -36 6 -24 4 -14 L-4 -14
+             C-6 -24 -7 -36 -6 -47 Z" fill="{CREAM}"/>
+    <path d="M-9 -20 C-5 -23 5 -23 9 -20 C13 -12 12 -4 8 -1 L-8 -1
+             C-12 -4 -13 -12 -9 -20 Z" fill="{CREAM}"/>
+    <circle cx="-10.5" cy="-24" r="2.3" fill="{NOSE}"/>
+    <circle cx="-9.7" cy="-24.8" r="0.7" fill="#ffffff" opacity="0.85"/>
+    <circle cx="10.5" cy="-24" r="2.3" fill="{NOSE}"/>
+    <circle cx="11.3" cy="-24.8" r="0.7" fill="#ffffff" opacity="0.85"/>
+    <ellipse cx="0" cy="-13.5" rx="3.2" ry="2.3" fill="{NOSE}"/>
+    <path d="M0 -11.2 L0 -9.6 M0 -9.6 Q-2 -8 -3.8 -8.8
+             M0 -9.6 Q2 -8 3.8 -8.8" stroke="{NOSE}" stroke-width="0.8"
+          fill="none" stroke-linecap="round"/>
+    <ellipse cx="-12" cy="-2.2" rx="5.5" ry="2.4" fill="{DARK}"/>
+    {_grooves(-14, -3.2)}
+    {arm}
+  </g></g></g></g>"""
+
+
+def sleeper_badger():
+    """The sleeper, lying stretched out facing right, drawn as a rig
+    in a local frame with the ground at y=0: a long low body, its
+    head resting at the front, a folded hind leg drawn into the
+    body's rear, and a two-segment front leg (upper arm from the
+    shoulder, forearm from the elbow, foot from the ankle) lying
+    flat along the ground ahead of the chest. The leg rides inside
+    the stretch/settle/breathe wrappers, so it moves with the body;
+    its own motion is a slow press — shoulder down, elbow flexing so
+    the foot drags a little along the ground, toes pressing — and,
+    while the body stretches, an elbow bend that takes up the
+    lengthening so the foot stays planted. Local spans: x -62..61,
+    y -42..0."""
+    head = _joint(32, -16, 0, f"""
+      <g class="sleephead" style="transform-box:fill-box;transform-origin:11px 16px">
+        <circle cx="-3" cy="-12" r="4.2" fill="{FUR_FAR}"/>
+        <circle cx="-3" cy="-12" r="2" fill="{FUR_LT}"/>
+        <path d="M-8 4 C-11 -4 -6 -13 4 -15 C14 -17 23 -11 25 -3 L25 5
+                 C25 10 20 12 13 12 L0 12 C-5 12 -7 8 -8 4 Z" fill="{FUR}"/>
+        <path d="M8 2 C14 0 21 1 24 4 C25 8 21 11 14 11 L6 11
+                 C4 8 5 4 8 2 Z" fill="{CREAM}"/>
+        <path d="M-5 -11 C3 -14 12 -12 17 -7 L19 -2 C12 -5 3 -5 -2 -3
+                 C-5 -5 -6 -8 -5 -11 Z" fill="{DARK}"/>
+        <path d="M8 -3.5 Q11 -1.8 14 -3.5" stroke="{NOSE}"
+              stroke-width="1.1" fill="none" stroke-linecap="round"/>
+        <ellipse cx="23.8" cy="3.4" rx="2.6" ry="2" fill="{NOSE}"/>
+      </g>""")
+    leg = _joint(34, -14, -31, _seg(
+        "slupper", 12, 8.5, FUR_DK,
+        inner=_joint(0, 12, -53, _seg(
+            "slfore", 12, 7.5, FUR_DK,
+            inner=_joint(0, 12, 84, _foot("slpaw", 6.5, DARK))))))
+    return f"""
+  <g transform="translate(618 169)"><g class="stretch"><g class="settle"><g class="breathe">
+    <path d="M-54 -14 C-60 -12 -62 -7 -59 -4 C-55 -2 -51 -4 -50 -7
+             C-49 -10 -51 -13 -54 -14 Z" fill="{FUR_DK}"/>
+    <path d="M-56 -2 C-58 -18 -48 -32 -30 -37 C-8 -42 16 -40 32 -33
+             C48 -27 56 -17 57 -7 C57 -2 54 0 48 0 L-48 0
+             C-54 0 -55.5 -1 -56 -2 Z" fill="{FUR}"/>
+    <path d="M-42 -31 C-22 -38 6 -39 24 -34 C4 -35 -20 -34 -38 -27 Z"
+          fill="{FUR_LT}" opacity="0.85"/>
+    <path d="M-50 -8 C-30 -3 20 -3 44 -7 C46 -3 44 0 38 0 L-40 0
+             C-47 0 -49 -3 -50 -8 Z" fill="{CREAM}"/>
+    <path d="M-54 -16 C-45 -18 -37 -11 -36 -3 L-36 0 L-54 0 Z"
+          fill="{FUR_DK}" opacity="0.5"/>
+    <ellipse cx="-31" cy="-2.2" rx="6" ry="2.4" fill="{DARK}"/>
+    {_grooves(-33.5, -3.2)}
+    <ellipse cx="45" cy="-1.9" rx="4.6" ry="1.9" fill="{FUR_FAR}"/>
+    {leg}
+    {head}
+  </g></g></g></g>"""
+
+
 def closing_svg(theme_name):
     """Improvement 6: the closing scene — the badgers reach a burrow
     and settle. The burrow is generated, traced artwork (v4): a
@@ -1551,9 +1812,24 @@ def closing_svg(theme_name):
     that read as frozen — now lives up to it: both front paws
     scrabble (bigger, alternating) and the whole body stretches
     forward in a slow waking stretch on the same 11 s cycle, paws
-    and dust carried inside the stretch group so they track."""
+    and dust carried inside the stretch group so they track.
+
+    Version 9: the overlays are gone. Nicholas's verdict on v8 was
+    that its paws were spare parts pasted onto flattened drawings.
+    The three badgers are now drawn as jointed rigs (see the rig
+    helpers above): each acting paw is the end of a limb chain that
+    is part of the badger's own drawing — the sitter's hind leg
+    unfolds at hip and stifle to scratch its neck while its head
+    tilts in a beat later; the front badger's arm cocks back
+    (anticipation), plants, and rakes the ground at the shoulder and
+    elbow, its body pitching onto the stroke; the sleeper's front
+    leg presses and drags its foot along the ground and bends at
+    the elbow to stay planted while the body stretches. Every
+    return overshoots a degree or two before settling
+    (follow-through), and no dust or detached part remains — ground
+    contact and weight carry the actions. The traced burrow,
+    scenery and cycle lengths are unchanged."""
     t = THEMES[theme_name]
-    frames = load_badger_frames()
     hill, hill2, sun, grass = scene_scenery(theme_name)
     tufts = "\n".join(
         f'    <g class="sway" style="transform-box:fill-box;transform-origin:50% 100%;animation-delay:{-0.9 * i:.1f}s">'
@@ -1561,7 +1837,6 @@ def closing_svg(theme_name):
         for i, x in enumerate((60, 215, 420, 770))
     )
     firefly_col = "#e3b341" if theme_name == "dark" else "#bf8700"
-    dust_col = "#b09a72" if theme_name == "light" else "#8a7350"
     flies = "\n".join(
         f'  <circle class="firefly" cx="{x}" cy="{y}" r="2.2" '
         f'fill="{firefly_col}" style="animation-duration:{dur:.1f}s;animation-delay:{dly:.1f}s"/>'
@@ -1593,14 +1868,6 @@ def closing_svg(theme_name):
                 transform-box: fill-box; transform-origin: 50% 100%; }}
     @keyframes breathe {{ 0%, 100% {{ transform: scaleY(1) translateY(0px); }}
                          50% {{ transform: scaleY(1.028) translateY(-0.8px); }} }}
-    .look {{ animation-name: lookb; animation-duration: 6.3s;
-             animation-timing-function: ease-in-out;
-             animation-iteration-count: infinite;
-             transform-box: fill-box; transform-origin: 50% 100%; }}
-    @keyframes lookb {{ 0%, 100% {{ transform: rotate(0deg); }}
-                       28% {{ transform: rotate(-1.8deg); }}
-                       55% {{ transform: rotate(0deg) translateY(-1px); }}
-                       78% {{ transform: rotate(1.5deg); }} }}
     .frontshift {{ animation-name: frontshift; animation-duration: 7.3s;
              animation-timing-function: ease-in-out;
              animation-iteration-count: infinite;
@@ -1616,42 +1883,167 @@ def closing_svg(theme_name):
              animation-iteration-count: infinite; }}
     @keyframes frontbob {{ 0%, 100% {{ transform: translateY(0px); }}
                          50% {{ transform: translateY(-1.1px); }} }}
-    .scratchtilt {{ animation-name: scratchtilt; animation-duration: 9.7s;
+    .sitbody {{ animation-name: sitbody; animation-duration: 9.7s;
              animation-timing-function: ease-in-out;
              animation-iteration-count: infinite;
              transform-box: fill-box; transform-origin: 50% 100%; }}
-    @keyframes scratchtilt {{ 0%, 4% {{ transform: rotate(0deg); }}
-                         10% {{ transform: rotate(2.2deg); }}
-                         12.5% {{ transform: rotate(2.7deg); }}
-                         15% {{ transform: rotate(1.9deg); }}
-                         17.5% {{ transform: rotate(2.7deg); }}
-                         20% {{ transform: rotate(1.9deg); }}
-                         22.5% {{ transform: rotate(2.5deg); }}
-                         27%, 55% {{ transform: rotate(0deg); }}
-                         61% {{ transform: rotate(2.2deg); }}
-                         63.5% {{ transform: rotate(2.7deg); }}
-                         66% {{ transform: rotate(1.9deg); }}
-                         68.5% {{ transform: rotate(2.7deg); }}
-                         71% {{ transform: rotate(2deg); }}
-                         76%, 100% {{ transform: rotate(0deg); }} }}
-    .scratchpaw {{ animation-name: scratchpaw; animation-duration: 9.7s;
+    @keyframes sitbody {{ 0%, 100% {{ transform: translateY(0px) rotate(0deg); }}
+                         3% {{ transform: translateY(0.9px) rotate(-0.8deg); }}
+                         6% {{ transform: translateY(0.9px) rotate(-0.8deg); }}
+                         10% {{ transform: translateY(0px) rotate(1.1deg); }}
+                         24% {{ transform: rotate(1.1deg); }}
+                         28% {{ transform: rotate(0deg); }}
+                         52% {{ transform: rotate(0deg); }}
+                         55% {{ transform: translateY(0.9px) rotate(-0.8deg); }}
+                         58% {{ transform: translateY(0.9px) rotate(-0.8deg); }}
+                         62% {{ transform: rotate(1.1deg); }}
+                         75% {{ transform: rotate(1.1deg); }}
+                         79% {{ transform: rotate(0deg); }} }}
+    .thigh {{ animation-name: thigh; animation-duration: 9.7s;
+             animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite; }}
+    @keyframes thigh {{ 0%, 6% {{ transform: rotate(0deg); }}
+                         11% {{ transform: rotate(-67deg); }}
+                         13% {{ transform: rotate(-63.5deg); }}
+                         15% {{ transform: rotate(-69deg); }}
+                         17% {{ transform: rotate(-63.5deg); }}
+                         19% {{ transform: rotate(-69deg); }}
+                         21% {{ transform: rotate(-65deg); }}
+                         24% {{ transform: rotate(-67deg); }}
+                         28% {{ transform: rotate(3deg); }}
+                         31%, 55% {{ transform: rotate(0deg); }}
+                         60% {{ transform: rotate(-67deg); }}
+                         62% {{ transform: rotate(-63.5deg); }}
+                         64% {{ transform: rotate(-69deg); }}
+                         66% {{ transform: rotate(-63.5deg); }}
+                         68% {{ transform: rotate(-69deg); }}
+                         70% {{ transform: rotate(-65deg); }}
+                         73% {{ transform: rotate(-67deg); }}
+                         77% {{ transform: rotate(3deg); }}
+                         80%, 100% {{ transform: rotate(0deg); }} }}
+    .shin {{ animation-name: shin; animation-duration: 9.7s;
+             animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite; }}
+    @keyframes shin {{ 0%, 6% {{ transform: rotate(0deg); }}
+                         11% {{ transform: rotate(-78deg); }}
+                         13% {{ transform: rotate(-70deg); }}
+                         15% {{ transform: rotate(-82deg); }}
+                         17% {{ transform: rotate(-70deg); }}
+                         19% {{ transform: rotate(-82deg); }}
+                         21% {{ transform: rotate(-74deg); }}
+                         24% {{ transform: rotate(-78deg); }}
+                         28% {{ transform: rotate(5deg); }}
+                         31%, 55% {{ transform: rotate(0deg); }}
+                         60% {{ transform: rotate(-78deg); }}
+                         62% {{ transform: rotate(-70deg); }}
+                         64% {{ transform: rotate(-82deg); }}
+                         66% {{ transform: rotate(-70deg); }}
+                         68% {{ transform: rotate(-82deg); }}
+                         70% {{ transform: rotate(-74deg); }}
+                         73% {{ transform: rotate(-78deg); }}
+                         77% {{ transform: rotate(5deg); }}
+                         80%, 100% {{ transform: rotate(0deg); }} }}
+    .sitfoot {{ animation-name: sitfoot; animation-duration: 9.7s;
+             animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite; }}
+    @keyframes sitfoot {{ 0%, 6% {{ transform: rotate(0deg); }}
+                         11% {{ transform: rotate(100deg); }}
+                         13% {{ transform: rotate(92deg); }}
+                         15% {{ transform: rotate(104deg); }}
+                         17% {{ transform: rotate(92deg); }}
+                         19% {{ transform: rotate(104deg); }}
+                         21% {{ transform: rotate(97deg); }}
+                         24% {{ transform: rotate(100deg); }}
+                         28% {{ transform: rotate(-6deg); }}
+                         31%, 55% {{ transform: rotate(0deg); }}
+                         60% {{ transform: rotate(100deg); }}
+                         62% {{ transform: rotate(92deg); }}
+                         64% {{ transform: rotate(104deg); }}
+                         66% {{ transform: rotate(92deg); }}
+                         68% {{ transform: rotate(104deg); }}
+                         70% {{ transform: rotate(97deg); }}
+                         73% {{ transform: rotate(100deg); }}
+                         77% {{ transform: rotate(-6deg); }}
+                         80%, 100% {{ transform: rotate(0deg); }} }}
+    .sithead {{ animation-name: sithead; animation-duration: 9.7s;
+             animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite; }}
+    @keyframes sithead {{ 0%, 7% {{ transform: rotate(0deg); }}
+                         12% {{ transform: rotate(9deg); }}
+                         24% {{ transform: rotate(9.5deg); }}
+                         29% {{ transform: rotate(0deg); }}
+                         40% {{ transform: rotate(-2.5deg); }}
+                         47%, 56% {{ transform: rotate(0deg); }}
+                         63% {{ transform: rotate(9deg); }}
+                         75% {{ transform: rotate(9.5deg); }}
+                         80%, 100% {{ transform: rotate(0deg); }} }}
+    .digbody {{ animation-name: digbody; animation-duration: 5.9s;
              animation-timing-function: ease-in-out;
              animation-iteration-count: infinite;
-             transform-box: fill-box; transform-origin: 18% 18%; }}
-    @keyframes scratchpaw {{ 0%, 4% {{ transform: rotate(0deg); }}
-                         10% {{ transform: rotate(-64deg); }}
-                         12.5% {{ transform: rotate(-57deg); }}
-                         15% {{ transform: rotate(-66deg); }}
-                         17.5% {{ transform: rotate(-57deg); }}
-                         20% {{ transform: rotate(-66deg); }}
-                         22.5% {{ transform: rotate(-59deg); }}
-                         27%, 55% {{ transform: rotate(0deg); }}
-                         61% {{ transform: rotate(-64deg); }}
-                         63.5% {{ transform: rotate(-57deg); }}
-                         66% {{ transform: rotate(-66deg); }}
-                         68.5% {{ transform: rotate(-57deg); }}
-                         71% {{ transform: rotate(-61deg); }}
-                         76%, 100% {{ transform: rotate(0deg); }} }}
+             transform-box: fill-box; transform-origin: 50% 100%; }}
+    @keyframes digbody {{ 0%, 5% {{ transform: rotate(0deg); }}
+                         9% {{ transform: rotate(0.9deg) translateY(0.5px); }}
+                         12% {{ transform: rotate(1.3deg) translateY(0.6px); }}
+                         21% {{ transform: rotate(0.9deg); }}
+                         29% {{ transform: rotate(-0.4deg); }}
+                         33%, 50% {{ transform: rotate(0deg); }}
+                         55% {{ transform: rotate(0.9deg) translateY(0.5px); }}
+                         58% {{ transform: rotate(1.3deg) translateY(0.6px); }}
+                         67% {{ transform: rotate(0.9deg); }}
+                         75% {{ transform: rotate(-0.4deg); }}
+                         79%, 100% {{ transform: rotate(0deg); }} }}
+    .digupper {{ animation-name: digupper; animation-duration: 5.9s;
+             animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite; }}
+    @keyframes digupper {{ 0%, 5% {{ transform: rotate(0deg); }}
+                         7% {{ transform: rotate(7deg); }}
+                         9% {{ transform: rotate(-10deg); }}
+                         12% {{ transform: rotate(13deg); }}
+                         14% {{ transform: rotate(-4deg); }}
+                         16% {{ transform: rotate(-10deg); }}
+                         19% {{ transform: rotate(13deg); }}
+                         21% {{ transform: rotate(-4deg); }}
+                         23% {{ transform: rotate(-10deg); }}
+                         26% {{ transform: rotate(13deg); }}
+                         29% {{ transform: rotate(3deg); }}
+                         33%, 50% {{ transform: rotate(0deg); }}
+                         53% {{ transform: rotate(7deg); }}
+                         55% {{ transform: rotate(-10deg); }}
+                         58% {{ transform: rotate(13deg); }}
+                         60% {{ transform: rotate(-4deg); }}
+                         62% {{ transform: rotate(-10deg); }}
+                         65% {{ transform: rotate(13deg); }}
+                         67% {{ transform: rotate(-4deg); }}
+                         69% {{ transform: rotate(-10deg); }}
+                         72% {{ transform: rotate(13deg); }}
+                         75% {{ transform: rotate(3deg); }}
+                         79%, 100% {{ transform: rotate(0deg); }} }}
+    .digfore {{ animation-name: digfore; animation-duration: 5.9s;
+             animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite; }}
+    @keyframes digfore {{ 0%, 5% {{ transform: rotate(0deg); }}
+                         7% {{ transform: rotate(-10deg); }}
+                         9% {{ transform: rotate(12deg); }}
+                         12% {{ transform: rotate(-4deg); }}
+                         14% {{ transform: rotate(-14deg); }}
+                         16% {{ transform: rotate(12deg); }}
+                         19% {{ transform: rotate(-4deg); }}
+                         21% {{ transform: rotate(-14deg); }}
+                         23% {{ transform: rotate(12deg); }}
+                         26% {{ transform: rotate(-4deg); }}
+                         29% {{ transform: rotate(6deg); }}
+                         33%, 50% {{ transform: rotate(0deg); }}
+                         53% {{ transform: rotate(-10deg); }}
+                         55% {{ transform: rotate(12deg); }}
+                         58% {{ transform: rotate(-4deg); }}
+                         60% {{ transform: rotate(-14deg); }}
+                         62% {{ transform: rotate(12deg); }}
+                         65% {{ transform: rotate(-4deg); }}
+                         67% {{ transform: rotate(-14deg); }}
+                         69% {{ transform: rotate(12deg); }}
+                         72% {{ transform: rotate(-4deg); }}
+                         75% {{ transform: rotate(6deg); }}
+                         79%, 100% {{ transform: rotate(0deg); }} }}
     .settle {{ animation-name: settle; animation-duration: 11s;
              animation-timing-function: ease-in-out;
              animation-iteration-count: infinite;
@@ -1661,26 +2053,6 @@ def closing_svg(theme_name):
                          48% {{ transform: translateY(0.7px) scaleY(0.993); }}
                          58% {{ transform: translateY(1.5px) scaleY(0.985); }}
                          82% {{ transform: translateY(1.5px) scaleY(0.985); }} }}
-    .scrapepaw {{ animation-name: scrapepaw; animation-duration: 11s;
-             animation-timing-function: ease-in-out;
-             animation-iteration-count: infinite; }}
-    .scrapepaw2 {{ animation-name: scrapepaw; animation-duration: 11s;
-             animation-timing-function: ease-in-out;
-             animation-iteration-count: infinite;
-             animation-delay: -0.45s; }}
-    @keyframes scrapepaw {{ 0%, 6% {{ transform: translateX(0px); }}
-                         8% {{ transform: translateX(-6px); }}
-                         9.5% {{ transform: translateX(0px); }}
-                         11% {{ transform: translateX(-7px); }}
-                         12.5% {{ transform: translateX(0px); }}
-                         14% {{ transform: translateX(-6px); }}
-                         15.5%, 52% {{ transform: translateX(0px); }}
-                         54% {{ transform: translateX(-6px); }}
-                         55.5% {{ transform: translateX(0px); }}
-                         57% {{ transform: translateX(-7px); }}
-                         58.5% {{ transform: translateX(0px); }}
-                         60% {{ transform: translateX(-6px); }}
-                         61.5%, 100% {{ transform: translateX(0px); }} }}
     .stretch {{ animation-name: stretch; animation-duration: 11s;
              animation-timing-function: ease-in-out;
              animation-iteration-count: infinite;
@@ -1689,55 +2061,53 @@ def closing_svg(theme_name):
                          58% {{ transform: scale(1.035, 0.978) rotate(0.9deg); }}
                          66% {{ transform: scale(1.04, 0.975) rotate(1deg); }}
                          76%, 100% {{ transform: scale(1, 1) rotate(0deg); }} }}
-    .digpaw {{ animation-name: digpaw; animation-duration: 5.9s;
+    .slupper {{ animation-name: slupper; animation-duration: 11s;
              animation-timing-function: ease-in-out;
-             animation-iteration-count: infinite;
-             transform-box: fill-box; transform-origin: 80% 20%; }}
-    @keyframes digpaw {{ 0%, 6% {{ transform: translateX(0px) rotate(0deg); }}
-                         8% {{ transform: translateX(-4.5px) rotate(-5deg); }}
-                         10% {{ transform: translateX(0px) rotate(0deg); }}
-                         12% {{ transform: translateX(-5px) rotate(-6deg); }}
-                         14% {{ transform: translateX(0px) rotate(0deg); }}
-                         16% {{ transform: translateX(-4.5px) rotate(-5deg); }}
-                         18%, 52% {{ transform: translateX(0px) rotate(0deg); }}
-                         54% {{ transform: translateX(-4.5px) rotate(-5deg); }}
-                         56% {{ transform: translateX(0px) rotate(0deg); }}
-                         58% {{ transform: translateX(-5px) rotate(-6deg); }}
-                         60% {{ transform: translateX(0px) rotate(0deg); }}
-                         62% {{ transform: translateX(-4.5px) rotate(-5deg); }}
-                         64%, 100% {{ transform: translateX(0px) rotate(0deg); }} }}
-    .digdust {{ opacity: 0; animation-name: digdust; animation-duration: 5.9s;
-             animation-timing-function: ease-out;
              animation-iteration-count: infinite; }}
-    @keyframes digdust {{ 0%, 7% {{ opacity: 0; transform: translate(0px, 0px) scale(0.7); }}
-                         11% {{ opacity: 0.5; }}
-                         17%, 53% {{ opacity: 0; transform: translate(-10px, -3.5px) scale(1.5); }}
-                         57% {{ opacity: 0.5; transform: translate(0px, 0px) scale(0.7); }}
-                         63%, 100% {{ opacity: 0; transform: translate(-10px, -3.5px) scale(1.5); }} }}
-    .digdust2 {{ opacity: 0; animation-name: digdust2; animation-duration: 5.9s;
-             animation-timing-function: ease-out;
+    @keyframes slupper {{ 0%, 6% {{ transform: rotate(0deg); }}
+                         10% {{ transform: rotate(3.5deg); }}
+                         14% {{ transform: rotate(3.5deg); }}
+                         18% {{ transform: rotate(0deg); }}
+                         20% {{ transform: rotate(0.8deg); }}
+                         24%, 52% {{ transform: rotate(0deg); }}
+                         56% {{ transform: rotate(3.5deg); }}
+                         60% {{ transform: rotate(3.5deg); }}
+                         64% {{ transform: rotate(0deg); }}
+                         66% {{ transform: rotate(0.8deg); }}
+                         70%, 100% {{ transform: rotate(0deg); }} }}
+    .slfore {{ animation-name: slfore; animation-duration: 11s;
+             animation-timing-function: ease-in-out;
              animation-iteration-count: infinite; }}
-    @keyframes digdust2 {{ 0%, 9% {{ opacity: 0; transform: translate(0px, 0px) scale(0.7); }}
-                         13% {{ opacity: 0.45; }}
-                         19%, 55% {{ opacity: 0; transform: translate(-8px, -3px) scale(1.4); }}
-                         59% {{ opacity: 0.45; transform: translate(0px, 0px) scale(0.7); }}
-                         65%, 100% {{ opacity: 0; transform: translate(-8px, -3px) scale(1.4); }} }}
-    .scrapedust {{ opacity: 0; animation-name: scrapedust; animation-duration: 11s;
-             animation-timing-function: ease-out;
+    @keyframes slfore {{ 0%, 6% {{ transform: rotate(0deg); }}
+                         10% {{ transform: rotate(-7deg); }}
+                         14% {{ transform: rotate(-7deg); }}
+                         18% {{ transform: rotate(2deg); }}
+                         20%, 52% {{ transform: rotate(0deg); }}
+                         56% {{ transform: rotate(-7deg); }}
+                         60% {{ transform: rotate(-7deg); }}
+                         64% {{ transform: rotate(2deg); }}
+                         66% {{ transform: rotate(0deg); }}
+                         70% {{ transform: rotate(-4deg); }}
+                         78%, 100% {{ transform: rotate(0deg); }} }}
+    .slpaw {{ animation-name: slpaw; animation-duration: 11s;
+             animation-timing-function: ease-in-out;
              animation-iteration-count: infinite; }}
-    @keyframes scrapedust {{ 0%, 7% {{ opacity: 0; transform: translate(0px, 0px) scale(0.7); }}
-                         10% {{ opacity: 0.5; }}
-                         16%, 52% {{ opacity: 0; transform: translate(-11px, -4px) scale(1.6); }}
-                         55% {{ opacity: 0.5; transform: translate(0px, 0px) scale(0.7); }}
-                         62%, 100% {{ opacity: 0; transform: translate(-11px, -4px) scale(1.6); }} }}
-    .scrapedust2 {{ opacity: 0; animation-name: scrapedust2; animation-duration: 11s;
-             animation-timing-function: ease-out;
+    @keyframes slpaw {{ 0%, 7% {{ transform: rotate(0deg); }}
+                         11% {{ transform: rotate(12deg); }}
+                         15% {{ transform: rotate(12deg); }}
+                         19% {{ transform: rotate(-3deg); }}
+                         22%, 53% {{ transform: rotate(0deg); }}
+                         57% {{ transform: rotate(12deg); }}
+                         61% {{ transform: rotate(12deg); }}
+                         65% {{ transform: rotate(-3deg); }}
+                         68%, 100% {{ transform: rotate(0deg); }} }}
+    .sleephead {{ animation-name: sleephead; animation-duration: 11s;
+             animation-timing-function: ease-in-out;
              animation-iteration-count: infinite; }}
-    @keyframes scrapedust2 {{ 0%, 9% {{ opacity: 0; transform: translate(0px, 0px) scale(0.7); }}
-                         12% {{ opacity: 0.45; }}
-                         18%, 54% {{ opacity: 0; transform: translate(-9px, -3px) scale(1.5); }}
-                         57% {{ opacity: 0.45; transform: translate(0px, 0px) scale(0.7); }}
-                         64%, 100% {{ opacity: 0; transform: translate(-9px, -3px) scale(1.5); }} }}
+    @keyframes sleephead {{ 0%, 55% {{ transform: rotate(0deg); }}
+                         63% {{ transform: rotate(-3.5deg); }}
+                         72% {{ transform: rotate(-3.5deg); }}
+                         80%, 100% {{ transform: rotate(0deg); }} }}
     .sway {{ animation-name: swayb; animation-duration: 4.3s;
              animation-timing-function: ease-in-out;
              animation-iteration-count: infinite; }}
@@ -1756,18 +2126,16 @@ def closing_svg(theme_name):
     @keyframes twinkle {{ 0%, 100% {{ opacity: 0.15; }}
                          50% {{ opacity: 0.65; }} }}
     @media (prefers-reduced-motion: reduce) {{
-      .z, .sunrays, .sunhalo, .sunray, .suncore, .breathe, .look,
-      .frontshift, .frontbob, .digpaw, .digdust, .digdust2,
-      .scratchtilt, .scratchpaw, .settle, .stretch, .scrapepaw,
-      .scrapepaw2, .scrapedust, .scrapedust2, .sway, .firefly,
+      .z, .sunrays, .sunhalo, .sunray, .suncore, .breathe,
+      .frontshift, .frontbob, .sitbody, .thigh, .shin, .sitfoot,
+      .sithead, .digbody, .digupper, .digfore, .settle, .stretch,
+      .slupper, .slfore, .slpaw, .sleephead, .sway, .firefly,
       .twinkle {{ animation: none !important; }}
       .z {{ opacity: 0.7; }}
       .firefly {{ opacity: 0.5; }}
     }}
   </style>
   <defs>
-{badger_defs(frames)}
-{front_defs()}
 {burrow_defs()}
   </defs>
   <rect width="880" height="176" fill="{t['bg']}"/>
@@ -1778,44 +2146,9 @@ def closing_svg(theme_name):
   <rect x="0" y="118" width="880" height="58" fill="{hill}" opacity="0.55"/>
   {burrow_at(618, 171, 440)}
 {tufts}
-  <g class="scratchtilt">
-    <g class="look">{badger_at(frames, 1, 168, 162, 62)}</g>
-    <g transform="translate(170 146)"><g class="scratchpaw">
-      <path d="M-5 -4 C2 -2 8 2 13 7 L9 13 C4 9 -2 6 -6 3 Z"
-            fill="#77685a"/>
-      <ellipse cx="19" cy="13" rx="7.5" ry="4.6"
-               transform="rotate(18 19 13)" fill="#524641"/>
-      <path d="M23 9.5 l3.5 1 M23.5 13 l3.8 0.6 M22.5 16 l3.2 1.6"
-            stroke="#8a7a68" stroke-width="1.1" fill="none"
-            stroke-linecap="round"/>
-    </g></g>
-  </g>
-  <g class="frontshift"><g class="frontbob">{front_at(322, 168, 56)}
-    <g class="digpaw">
-      <path d="M331 155 C335 158 338 161 340 164 L334 168 C332 165 330 161 329 158 Z"
-            fill="#77685a"/>
-      <ellipse cx="337" cy="165.5" rx="7.5" ry="4.2" fill="#524641"/>
-      <path d="M341 162.3 l3.4 0.6 M342 165.5 l3.6 0.2 M341 168.7 l3.3 -0.5"
-            stroke="#a08a72" stroke-width="1.1" fill="none"
-            stroke-linecap="round"/>
-    </g>
-    <circle class="digdust" cx="330" cy="167" r="2.8" fill="{dust_col}"/>
-    <circle class="digdust2" cx="328" cy="165" r="2" fill="{dust_col}"/>
-  </g></g>
-  <g class="stretch">
-    <g class="settle"><g class="breathe">{badger_at(frames, 3, 618, 169, 120)}</g></g>
-    <g class="scrapepaw2">
-      <ellipse cx="648" cy="161" rx="8" ry="3.6" fill="#453c36"/>
-    </g>
-    <g class="scrapepaw">
-      <ellipse cx="660" cy="166" rx="10.5" ry="4.6" fill="#524641"/>
-      <path d="M666 162.6 l3.8 0.8 M667 166.2 l4 0.3 M666 169.6 l3.8 -0.6"
-            stroke="#a08a72" stroke-width="1.1" fill="none"
-            stroke-linecap="round"/>
-    </g>
-    <circle class="scrapedust" cx="652" cy="167" r="3" fill="{dust_col}"/>
-    <circle class="scrapedust2" cx="649" cy="165" r="2.2" fill="{dust_col}"/>
-  </g>
+{sitter_badger()}
+{front_badger()}
+{sleeper_badger()}
 {flies}
   <text class="z" x="682" y="110" font-family="{FONT}" font-size="14"
         font-weight="700" fill="{t['muted']}">Z</text>
@@ -1827,12 +2160,23 @@ def closing_svg(theme_name):
         fill="{t['muted']}">Z</text>
 </svg>"""
 
-
 # ---------------------------------------------------------------- small pieces
+
+# The Public website's own badger track — the `pawprint` icon from
+# the site's icon set (five toes with claw marks, one broad pad),
+# copied verbatim from the repo-README generator's PAWPRINT_D, the
+# same artwork the SPILL, Connect and Public README trails use.
+# Never redrawn. Drawn on a 24x24 grid, content spanning roughly
+# x 2.4..21.6, y 2..22.
+PAWPRINT_D = "M12.06 1.99 L12.20 2.26 C12.26 2.43 12.34 2.67 12.41 2.99 L12.60 4.22 L12.08 4.15 L11.68 4.20 L11.74 3.65 C11.79 3.37 11.96 2.78 12.02 2.50 L12.06 1.99 Z M6.55 5.99 L6.60 5.39 C6.63 5.20 6.69 4.99 6.77 4.81 C6.84 4.62 6.91 4.46 7.04 4.27 L7.50 3.65 L7.44 4.85 L7.55 5.75 L6.97 5.81 L6.55 5.99 Z M17.77 6.02 L17.33 5.82 L16.79 5.75 L16.92 4.86 L16.85 3.65 L17.26 4.17 C17.38 4.35 17.49 4.57 17.57 4.78 C17.64 5.00 17.70 5.25 17.74 5.45 L17.77 6.02 Z M12.43 4.80 C12.55 4.83 12.67 4.88 12.78 4.94 C12.89 5.01 13.00 5.10 13.10 5.20 C13.20 5.31 13.29 5.43 13.37 5.55 C13.44 5.68 13.49 5.72 13.57 5.95 C13.64 6.17 13.76 6.56 13.80 6.92 C13.84 7.27 13.84 7.71 13.80 8.09 C13.76 8.48 13.63 8.96 13.56 9.22 C13.49 9.48 13.45 9.52 13.38 9.66 C13.31 9.79 13.21 9.94 13.12 10.04 C13.04 10.15 12.97 10.22 12.88 10.29 C12.78 10.36 12.68 10.41 12.56 10.46 C12.44 10.51 12.30 10.55 12.17 10.57 C12.04 10.59 11.90 10.60 11.77 10.58 C11.64 10.57 11.51 10.53 11.40 10.49 C11.28 10.44 11.16 10.37 11.06 10.30 C10.96 10.22 10.87 10.15 10.78 10.04 C10.69 9.93 10.60 9.80 10.53 9.65 C10.45 9.49 10.38 9.33 10.32 9.11 C10.26 8.89 10.19 8.66 10.16 8.34 C10.13 8.01 10.09 7.55 10.13 7.17 C10.18 6.80 10.33 6.35 10.42 6.09 C10.50 5.82 10.58 5.73 10.67 5.59 C10.76 5.45 10.84 5.35 10.94 5.25 C11.04 5.15 11.16 5.06 11.27 4.99 C11.39 4.92 11.49 4.88 11.62 4.84 C11.75 4.80 11.94 4.77 12.07 4.76 C12.21 4.75 12.31 4.77 12.43 4.80 Z M8.53 11.82 C8.42 11.86 8.30 11.90 8.16 11.92 C8.03 11.93 7.86 11.92 7.72 11.90 C7.58 11.88 7.46 11.84 7.33 11.79 C7.21 11.73 7.10 11.66 6.98 11.58 C6.87 11.49 6.76 11.40 6.65 11.27 C6.54 11.15 6.42 10.99 6.33 10.83 C6.23 10.68 6.15 10.51 6.08 10.34 C6.01 10.17 5.96 10.01 5.91 9.81 C5.86 9.61 5.82 9.35 5.79 9.13 C5.77 8.91 5.75 8.75 5.78 8.48 C5.80 8.21 5.88 7.74 5.94 7.50 C6.00 7.26 6.06 7.18 6.14 7.05 C6.21 6.92 6.29 6.81 6.38 6.72 C6.47 6.63 6.55 6.56 6.67 6.49 C6.79 6.43 6.96 6.36 7.09 6.32 C7.22 6.28 7.32 6.27 7.44 6.27 C7.56 6.26 7.69 6.27 7.81 6.30 C7.93 6.33 8.06 6.37 8.16 6.43 C8.27 6.48 8.30 6.43 8.43 6.63 C8.57 6.82 8.84 7.26 9.00 7.58 C9.15 7.91 9.28 8.23 9.37 8.57 C9.46 8.91 9.52 9.28 9.53 9.62 C9.54 9.97 9.49 10.37 9.42 10.66 C9.34 10.95 9.18 11.19 9.08 11.35 C8.97 11.52 8.88 11.58 8.79 11.66 C8.70 11.74 8.63 11.78 8.53 11.82 Z M17.01 6.42 C17.14 6.45 17.29 6.52 17.40 6.58 C17.52 6.65 17.60 6.71 17.70 6.81 C17.79 6.90 17.90 7.03 17.97 7.16 C18.05 7.29 18.11 7.42 18.16 7.56 C18.21 7.70 18.25 7.84 18.28 8.00 C18.30 8.16 18.34 8.22 18.32 8.52 C18.30 8.82 18.26 9.45 18.18 9.82 C18.09 10.19 17.99 10.45 17.83 10.74 C17.68 11.02 17.39 11.36 17.24 11.53 C17.08 11.71 17.03 11.71 16.91 11.78 C16.80 11.84 16.67 11.90 16.55 11.94 C16.42 11.98 16.28 12.00 16.15 12.00 C16.02 12.01 15.88 12.00 15.76 11.97 C15.64 11.94 15.51 11.89 15.41 11.84 C15.31 11.79 15.22 11.72 15.14 11.64 C15.05 11.56 14.98 11.48 14.91 11.37 C14.84 11.26 14.77 11.19 14.70 10.98 C14.64 10.77 14.53 10.43 14.52 10.11 C14.50 9.78 14.52 9.42 14.61 9.04 C14.69 8.66 14.85 8.21 15.02 7.83 C15.20 7.46 15.50 6.99 15.65 6.78 C15.79 6.56 15.79 6.63 15.91 6.57 C16.02 6.50 16.19 6.43 16.31 6.40 C16.44 6.36 16.55 6.36 16.66 6.36 C16.78 6.37 16.89 6.38 17.01 6.42 Z M3.62 7.20 L3.55 8.33 L3.70 9.33 L2.80 9.70 L2.76 9.07 C2.77 8.85 2.82 8.61 2.89 8.38 C2.97 8.15 3.09 7.88 3.21 7.68 L3.62 7.20 Z M20.51 7.41 L20.88 7.87 C20.99 8.06 21.09 8.28 21.16 8.49 C21.23 8.71 21.28 8.92 21.30 9.16 L21.30 9.94 L20.40 9.55 L20.54 8.65 L20.51 7.41 Z M4.50 15.34 C4.38 15.33 4.30 15.30 4.18 15.26 C4.07 15.21 3.94 15.14 3.81 15.04 C3.68 14.95 3.52 14.81 3.40 14.68 C3.29 14.57 3.24 14.53 3.12 14.32 C3.00 14.12 2.80 13.79 2.69 13.46 C2.58 13.13 2.47 12.70 2.43 12.37 C2.38 12.03 2.38 11.72 2.42 11.44 C2.46 11.16 2.59 10.86 2.67 10.69 C2.74 10.52 2.79 10.51 2.88 10.42 C2.96 10.34 3.03 10.26 3.19 10.18 C3.36 10.11 3.65 9.99 3.85 9.96 C4.06 9.93 4.26 9.95 4.44 10.00 C4.62 10.06 4.71 10.03 4.94 10.31 C5.17 10.58 5.63 11.30 5.84 11.67 C6.06 12.03 6.13 12.29 6.21 12.51 C6.29 12.73 6.31 12.75 6.33 12.98 C6.34 13.22 6.33 13.68 6.30 13.90 C6.27 14.13 6.22 14.20 6.16 14.33 C6.10 14.46 6.03 14.58 5.95 14.68 C5.86 14.79 5.77 14.90 5.66 14.98 C5.56 15.07 5.44 15.14 5.32 15.20 C5.19 15.25 5.05 15.30 4.92 15.32 C4.78 15.34 4.63 15.35 4.50 15.34 Z M18.75 15.45 C18.59 15.36 18.29 15.17 18.16 15.04 C18.02 14.92 17.98 14.84 17.92 14.72 C17.85 14.60 17.80 14.54 17.75 14.35 C17.70 14.16 17.61 13.85 17.62 13.57 C17.62 13.29 17.65 13.02 17.77 12.69 C17.89 12.36 18.09 11.97 18.33 11.59 C18.57 11.21 19.03 10.63 19.22 10.41 C19.41 10.19 19.37 10.30 19.47 10.26 C19.57 10.23 19.65 10.18 19.83 10.18 C20.00 10.19 20.35 10.23 20.53 10.28 C20.71 10.33 20.80 10.40 20.91 10.48 C21.02 10.55 21.11 10.62 21.19 10.71 C21.27 10.81 21.34 10.90 21.40 11.02 C21.46 11.14 21.52 11.21 21.56 11.43 C21.59 11.65 21.64 12.01 21.61 12.34 C21.59 12.67 21.50 13.08 21.39 13.43 C21.27 13.78 21.11 14.15 20.92 14.45 C20.74 14.74 20.44 15.04 20.27 15.21 C20.10 15.37 20.04 15.37 19.91 15.43 C19.78 15.49 19.63 15.53 19.50 15.55 C19.37 15.57 19.25 15.56 19.12 15.55 C19.00 15.53 18.91 15.53 18.75 15.45 Z M18.72 20.35 C18.61 20.60 18.46 20.83 18.31 21.02 C18.16 21.21 18.01 21.35 17.84 21.48 C17.67 21.61 17.49 21.71 17.28 21.80 C17.07 21.89 16.81 21.97 16.59 22.01 C16.37 22.04 16.17 22.04 15.95 22.03 C15.72 22.02 15.66 22.05 15.23 21.93 C14.81 21.80 13.80 21.39 13.40 21.26 C12.99 21.13 13.02 21.17 12.83 21.14 C12.63 21.12 12.54 21.09 12.25 21.11 C11.96 21.13 11.71 21.11 11.10 21.26 C10.49 21.40 9.12 21.83 8.59 21.96 C8.07 22.09 8.15 22.03 7.94 22.03 C7.74 22.04 7.58 22.02 7.39 21.99 C7.19 21.96 6.96 21.90 6.78 21.83 C6.60 21.76 6.45 21.68 6.28 21.57 C6.12 21.47 5.94 21.31 5.80 21.17 C5.66 21.03 5.55 20.88 5.44 20.72 C5.34 20.56 5.25 20.41 5.17 20.22 C5.08 20.02 5.00 19.77 4.95 19.57 C4.90 19.36 4.88 19.19 4.87 18.97 C4.87 18.75 4.86 18.52 4.91 18.24 C4.97 17.96 5.07 17.58 5.21 17.29 C5.35 17.00 5.52 16.74 5.73 16.49 C5.93 16.24 6.03 16.15 6.43 15.79 C6.82 15.43 7.49 14.91 8.09 14.33 C8.68 13.76 9.59 12.73 9.98 12.35 C10.38 11.97 10.27 12.13 10.46 12.04 C10.64 11.95 10.85 11.88 11.08 11.83 C11.30 11.77 11.57 11.74 11.80 11.72 C12.03 11.71 12.21 11.70 12.47 11.75 C12.74 11.80 13.10 11.89 13.40 12.03 C13.70 12.17 13.84 12.15 14.29 12.61 C14.74 13.06 15.51 14.13 16.13 14.76 C16.75 15.38 17.61 16.02 18.00 16.37 C18.38 16.72 18.29 16.66 18.43 16.86 C18.58 17.07 18.75 17.35 18.84 17.61 C18.94 17.88 19.01 18.14 19.03 18.45 C19.05 18.76 19.04 19.15 18.99 19.47 C18.94 19.79 18.84 20.09 18.72 20.35 Z"
+
 
 def paws_svg(theme_name):
     """A paw-print trail — the divider between sections. Prints
-    alternate left/right steps, fading as the trail goes."""
+    alternate left/right steps, fading as the trail goes. The print
+    itself is the website's own badger track (PAWPRINT_D above):
+    five toes with claw marks and one broad pad, centred on each
+    step's point."""
     fur = "#b09a72" if theme_name == "light" else "#7d683f"
     prints = []
     for i in range(12):
@@ -1844,11 +2188,8 @@ def paws_svg(theme_name):
             f'  <g transform="translate({x} {y}) rotate({rot})" '
             f'fill="{fur}" opacity="{op:.2f}">'
             f'<g class="pawp" style="animation-delay:{-i * 0.5:.1f}s">'
-            f'<ellipse cx="0" cy="3" rx="5.2" ry="4.2"/>'
-            f'<ellipse cx="-6" cy="-3.5" rx="2.1" ry="2.7"/>'
-            f'<ellipse cx="-2" cy="-5.5" rx="2.1" ry="2.7"/>'
-            f'<ellipse cx="2.5" cy="-5.5" rx="2.1" ry="2.7"/>'
-            f'<ellipse cx="6.5" cy="-3.5" rx="2.1" ry="2.7"/></g></g>'
+            f'<path transform="translate(-9 -9) scale(0.75)" '
+            f'd="{PAWPRINT_D}"/></g></g>'
         )
     return f"""{svg_open(880, 32)}
   <style>
