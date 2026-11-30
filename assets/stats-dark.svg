@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="424" height="136" viewBox="0 0 424 136" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="424" height="162" viewBox="0 0 424 162" role="img">
   <style>
     .livedot { animation-name: dotpulse; animation-duration: 2.6s;
                 animation-timing-function: ease-in-out;
@@ -10,7 +10,7 @@
       .livedot { animation: none !important; }
     }
   </style>
-  <rect x="0.5" y="0.5" width="423" height="135" rx="8"
+  <rect x="0.5" y="0.5" width="423" height="161" rx="8"
         fill="#0d1117" stroke="#3d444d"/>
   <circle class="livedot" cx="20" cy="24" r="4" fill="#1a7f37"/>
   <text x="32" y="28" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600"
@@ -21,4 +21,6 @@
   <text x="408" y="92" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#f0f6fc" text-anchor="end">3</text>
   <text x="16" y="118" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#9198a1">Organisations</text>
   <text x="408" y="118" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#f0f6fc" text-anchor="end">2</text>
+  <text x="16" y="144" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#9198a1">Commits · last 12 months</text>
+  <text x="408" y="144" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#f0f6fc" text-anchor="end">689</text>
 </svg>

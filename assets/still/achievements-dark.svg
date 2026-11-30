@@ -964,8 +964,10 @@
           font-weight="600" fill="#f0f6fc">Pull Shark</text>
     <text x="90" y="97" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.0"
           fill="#9198a1">Pull requests merged</text>
-    <text x="90" y="113" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.0"
-          fill="#9198a1">Tier 1 · next tier at 16 merged PRs</text>
+    <rect x="90" y="106" width="128" height="7" rx="3.5" fill="#21262d"/>
+    <rect x="90" y="106" width="8" height="7" rx="3.5" fill="#0969da"/>
+    <text x="226" y="113" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5"
+          fill="#9198a1">1 of 16</text>
   </g>
   <g>
     <rect x="304" y="46" width="272" height="84" rx="10"
