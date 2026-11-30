@@ -33,12 +33,98 @@
                        28% { transform: rotate(-1.8deg); }
                        55% { transform: rotate(0deg) translateY(-1px); }
                        78% { transform: rotate(1.5deg); } }
-    .frontsway { animation-name: frontsw; animation-duration: 5.1s;
+    .frontshift { animation-name: frontshift; animation-duration: 7.3s;
              animation-timing-function: ease-in-out;
              animation-iteration-count: infinite;
              transform-box: fill-box; transform-origin: 50% 100%; }
-    @keyframes frontsw { 0%, 100% { transform: rotate(-1deg) translateY(0px); }
-                         50% { transform: rotate(1deg) translateY(-1.2px); } }
+    @keyframes frontshift { 0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); }
+                         18% { transform: translate(-2.2px, 0.4px) rotate(-1.6deg) scale(1.012, 0.988); }
+                         38% { transform: translate(-1.8px, 0px) rotate(-1.2deg) scale(1.008, 0.992); }
+                         55% { transform: translate(0.6px, -0.8px) rotate(0.4deg) scale(0.996, 1.006); }
+                         74% { transform: translate(2.2px, 0.4px) rotate(1.6deg) scale(1.012, 0.988); }
+                         90% { transform: translate(1.6px, 0px) rotate(1.1deg) scale(1.008, 0.992); } }
+    .frontbob { animation-name: frontbob; animation-duration: 3.1s;
+             animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite; }
+    @keyframes frontbob { 0%, 100% { transform: translateY(0px); }
+                         50% { transform: translateY(-1.1px); } }
+    .scratchtilt { animation-name: scratchtilt; animation-duration: 9.7s;
+             animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite;
+             transform-box: fill-box; transform-origin: 50% 100%; }
+    @keyframes scratchtilt { 0%, 4% { transform: rotate(0deg); }
+                         10% { transform: rotate(2.2deg); }
+                         12.5% { transform: rotate(2.7deg); }
+                         15% { transform: rotate(1.9deg); }
+                         17.5% { transform: rotate(2.7deg); }
+                         20% { transform: rotate(1.9deg); }
+                         22.5% { transform: rotate(2.5deg); }
+                         27%, 55% { transform: rotate(0deg); }
+                         61% { transform: rotate(2.2deg); }
+                         63.5% { transform: rotate(2.7deg); }
+                         66% { transform: rotate(1.9deg); }
+                         68.5% { transform: rotate(2.7deg); }
+                         71% { transform: rotate(2deg); }
+                         76%, 100% { transform: rotate(0deg); } }
+    .scratchpaw { animation-name: scratchpaw; animation-duration: 9.7s;
+             animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite;
+             transform-box: fill-box; transform-origin: 18% 18%; }
+    @keyframes scratchpaw { 0%, 4% { transform: rotate(0deg); }
+                         10% { transform: rotate(-64deg); }
+                         12.5% { transform: rotate(-57deg); }
+                         15% { transform: rotate(-66deg); }
+                         17.5% { transform: rotate(-57deg); }
+                         20% { transform: rotate(-66deg); }
+                         22.5% { transform: rotate(-59deg); }
+                         27%, 55% { transform: rotate(0deg); }
+                         61% { transform: rotate(-64deg); }
+                         63.5% { transform: rotate(-57deg); }
+                         66% { transform: rotate(-66deg); }
+                         68.5% { transform: rotate(-57deg); }
+                         71% { transform: rotate(-61deg); }
+                         76%, 100% { transform: rotate(0deg); } }
+    .settle { animation-name: settle; animation-duration: 11s;
+             animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite;
+             transform-box: fill-box; transform-origin: 50% 100%; }
+    @keyframes settle { 0%, 100% { transform: translateY(0px) scaleY(1); }
+                         20% { transform: translateY(0.7px) scaleY(0.993); }
+                         48% { transform: translateY(0.7px) scaleY(0.993); }
+                         58% { transform: translateY(1.5px) scaleY(0.985); }
+                         82% { transform: translateY(1.5px) scaleY(0.985); } }
+    .scrapepaw { animation-name: scrapepaw; animation-duration: 11s;
+             animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite; }
+    @keyframes scrapepaw { 0%, 6% { transform: translateX(0px); }
+                         8% { transform: translateX(-4px); }
+                         9.5% { transform: translateX(0px); }
+                         11% { transform: translateX(-5px); }
+                         12.5% { transform: translateX(0px); }
+                         14% { transform: translateX(-4px); }
+                         15.5%, 52% { transform: translateX(0px); }
+                         54% { transform: translateX(-4px); }
+                         55.5% { transform: translateX(0px); }
+                         57% { transform: translateX(-5px); }
+                         58.5% { transform: translateX(0px); }
+                         60% { transform: translateX(-4px); }
+                         61.5%, 100% { transform: translateX(0px); } }
+    .scrapedust { opacity: 0; animation-name: scrapedust; animation-duration: 11s;
+             animation-timing-function: ease-out;
+             animation-iteration-count: infinite; }
+    @keyframes scrapedust { 0%, 7% { opacity: 0; transform: translate(0px, 0px) scale(0.7); }
+                         10% { opacity: 0.5; }
+                         16%, 52% { opacity: 0; transform: translate(-11px, -4px) scale(1.6); }
+                         55% { opacity: 0.5; transform: translate(0px, 0px) scale(0.7); }
+                         62%, 100% { opacity: 0; transform: translate(-11px, -4px) scale(1.6); } }
+    .scrapedust2 { opacity: 0; animation-name: scrapedust2; animation-duration: 11s;
+             animation-timing-function: ease-out;
+             animation-iteration-count: infinite; }
+    @keyframes scrapedust2 { 0%, 9% { opacity: 0; transform: translate(0px, 0px) scale(0.7); }
+                         12% { opacity: 0.45; }
+                         18%, 54% { opacity: 0; transform: translate(-9px, -3px) scale(1.5); }
+                         57% { opacity: 0.45; transform: translate(0px, 0px) scale(0.7); }
+                         64%, 100% { opacity: 0; transform: translate(-9px, -3px) scale(1.5); } }
     .sway { animation-name: swayb; animation-duration: 4.3s;
              animation-timing-function: ease-in-out;
              animation-iteration-count: infinite; }
@@ -57,7 +143,9 @@
     @keyframes twinkle { 0%, 100% { opacity: 0.15; }
                          50% { opacity: 0.65; } }
     @media (prefers-reduced-motion: reduce) {
-      .z, .sunrays, .sunhalo, .breathe, .look, .frontsway, .sway, .firefly, .twinkle { animation: none !important; }
+      .z, .sunrays, .sunhalo, .breathe, .look, .frontshift, .frontbob,
+      .scratchtilt, .scratchpaw, .settle, .scrapepaw, .scrapedust,
+      .scrapedust2, .sway, .firefly, .twinkle { animation: none !important; }
       .z { opacity: 0.7; }
       .firefly { opacity: 0.5; }
     }
@@ -1952,9 +2040,28 @@
     <g class="sway" style="transform-box:fill-box;transform-origin:50% 100%;animation-delay:-0.9s"><path d="M215 175 l4 -11 l4 11 l4 -9 l3 9 Z" fill="#1a7f37" opacity="0.45"/></g>
     <g class="sway" style="transform-box:fill-box;transform-origin:50% 100%;animation-delay:-1.8s"><path d="M420 175 l4 -11 l4 11 l4 -9 l3 9 Z" fill="#1a7f37" opacity="0.45"/></g>
     <g class="sway" style="transform-box:fill-box;transform-origin:50% 100%;animation-delay:-2.7s"><path d="M770 175 l4 -11 l4 11 l4 -9 l3 9 Z" fill="#1a7f37" opacity="0.45"/></g>
-  <g class="look"><g transform="translate(168 162) scale(0.600 0.600)"><use href="#bf1"/></g></g>
-  <g class="frontsway"><g transform="translate(322 168) scale(0.467)"><use href="#bfront"/></g></g>
-  <g class="breathe"><g transform="translate(618 169) scale(0.802 0.802)"><use href="#bf3"/></g></g>
+  <g class="scratchtilt">
+    <g class="look"><g transform="translate(168 162) scale(0.600 0.600)"><use href="#bf1"/></g></g>
+    <g transform="translate(170 146)"><g class="scratchpaw">
+      <path d="M-5 -4 C2 -2 8 2 13 7 L9 13 C4 9 -2 6 -6 3 Z"
+            fill="#77685a"/>
+      <ellipse cx="19" cy="13" rx="7.5" ry="4.6"
+               transform="rotate(18 19 13)" fill="#524641"/>
+      <path d="M23 9.5 l3.5 1 M23.5 13 l3.8 0.6 M22.5 16 l3.2 1.6"
+            stroke="#8a7a68" stroke-width="1.1" fill="none"
+            stroke-linecap="round"/>
+    </g></g>
+  </g>
+  <g class="frontshift"><g class="frontbob"><g transform="translate(322 168) scale(0.467)"><use href="#bfront"/></g></g></g>
+  <g class="settle"><g class="breathe"><g transform="translate(618 169) scale(0.802 0.802)"><use href="#bf3"/></g></g></g>
+  <g class="scrapepaw">
+    <ellipse cx="660" cy="166" rx="9" ry="4" fill="#524641"/>
+    <path d="M665 162.5 l3.5 0.8 M666 166 l3.8 0.3 M665 169.5 l3.5 -0.6"
+          stroke="#8a7a68" stroke-width="1" fill="none"
+          stroke-linecap="round"/>
+  </g>
+  <circle class="scrapedust" cx="652" cy="167" r="3" fill="#b09a72"/>
+  <circle class="scrapedust2" cx="649" cy="165" r="2.2" fill="#b09a72"/>
   <circle class="firefly" cx="120" cy="96" r="2.2" fill="#bf8700" style="animation-duration:7.0s;animation-delay:-1.0s"/>
   <circle class="firefly" cx="300" cy="74" r="2.2" fill="#bf8700" style="animation-duration:9.0s;animation-delay:-4.0s"/>
   <circle class="firefly" cx="520" cy="92" r="2.2" fill="#bf8700" style="animation-duration:8.0s;animation-delay:-2.5s"/>

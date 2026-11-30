@@ -50,6 +50,20 @@
       "mark": "G",
       "mark_bg": "#1f2328",
       "mark_fg": "#ffffff"
+    },
+    {
+      "id": "mail-personal",
+      "label": "Personal — sinnnicholas@gmail.com",
+      "mark_icon": "mail",
+      "mark_bg": "#ea4335",
+      "mark_fg": "#ffffff"
+    },
+    {
+      "id": "mail-badger",
+      "label": "Badger Supports — sinn@badgersupports.org",
+      "mark_icon": "mail",
+      "mark_bg": "#c5050c",
+      "mark_fg": "#ffffff"
     }
   ],
   "facts": {

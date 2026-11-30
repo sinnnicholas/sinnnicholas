@@ -1,13 +1,10 @@
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg"><img alt="hey, i'm nicholas sinn" src="assets/header-light.svg" width="100%"></picture>
 
 
-<a href="https://www.linkedin.com/in/nicholassinn/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-linkedin-dark.svg"><img alt="linkedin" src="assets/link-linkedin-light.svg"></picture></a>&nbsp;<a href="https://badgersupports.org"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-site-dark.svg"><img alt="badger supports" src="assets/link-site-light.svg"></picture></a>&nbsp;<a href="https://github.com/Badger-Gather"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-org-dark.svg"><img alt="badger gather on github" src="assets/link-org-light.svg"></picture></a>
+<a href="https://www.linkedin.com/in/nicholassinn/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-linkedin-dark.svg"><img alt="linkedin" src="assets/link-linkedin-light.svg"></picture></a>&nbsp;<a href="https://badgersupports.org"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-site-dark.svg"><img alt="badger supports" src="assets/link-site-light.svg"></picture></a>&nbsp;<a href="https://github.com/Badger-Gather"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-org-dark.svg"><img alt="badger gather on github" src="assets/link-org-light.svg"></picture></a>&nbsp;<a href="mailto:sinnnicholas@gmail.com" title="Personal inquiries — sinnnicholas@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-mail-personal-dark.svg"><img alt="personal email: sinnnicholas@gmail.com" src="assets/link-mail-personal-light.svg"></picture></a>&nbsp;<a href="mailto:sinn@badgersupports.org" title="Badger Supports inquiries — sinn@badgersupports.org"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-mail-badger-dark.svg"><img alt="badger supports email: sinn@badgersupports.org" src="assets/link-mail-badger-light.svg"></picture></a>
 
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/badgers-dark.svg"><img alt="a pack of chubby badgers running across the page — more of them, running faster, in a busy month" src="assets/badgers-light.svg" width="100%"></picture>
-
-
-<a href="STILL.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/pause-dark.svg"><img alt="Pause animations — open the still version of this page" src="assets/pause-light.svg"></picture></a>
 
 
 <a href="https://github.com/Badger-Gather/badgersupports"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/now-dark.svg"><img alt="now: the project I most recently worked on — click the badger to open it" src="assets/now-light.svg" width="100%"></picture></a>

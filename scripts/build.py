@@ -115,6 +115,23 @@ short double hop on a slow cycle, layered over its idle animation,
 so a visitor can tell it is tappable. The closing scene's badgers
 stay unlinked — they are part of one combined scene image, and the
 scene as a whole is not a link.
+
+Version 7 (Nicholas, 29 Nov 2026): variation and real movement.
+1. the hero crossings vary along the way (see CROSSINGS): trots
+   break into bounds, bounds settle back, and some badgers stop
+   mid-crossing to sniff the ground — legs, body, shadow, dust and
+   grass all share one timeline per runner, so a stopped badger's
+   legs stop too, and the bound pitches nose-down then nose-up the
+   way a badger's stiff-backed gallop actually goes;
+2. the closing scene's badgers do things: the sitter scratches its
+   neck with a hind paw in bursts, head tilting into it; the
+   front-facing badger shifts its weight side to side and looks
+   around; the sleeper scrapes a front paw and settles lower in
+   stages — the old whole-body sways of a degree or two read as
+   frozen at page size, which is what prompted this;
+3. the "Pause animations" pill is removed from README.md at
+   Nicholas's direction; STILL.md stays in the repository unlinked,
+   and prefers-reduced-motion remains the automatic still route.
 """
 
 import json
@@ -596,6 +613,15 @@ def chip_svg(chip, theme_name):
     label = chip["label"]
     width = int(34 + len(label) * 7.1 + 14)
     sheen_delay = -(len(label) % 5)
+    if chip.get("mark_icon") == "mail":
+        mark_inner = f"""<rect x="10" y="11.5" width="10" height="7" rx="1.2"
+        fill="none" stroke="{chip['mark_fg']}" stroke-width="1.3"/>
+    <path d="M10.4 12.2 L15 15.4 L19.6 12.2" fill="none"
+        stroke="{chip['mark_fg']}" stroke-width="1.3"
+        stroke-linecap="round" stroke-linejoin="round"/>"""
+    else:
+        mark_inner = f"""<text x="15" y="19" font-family="{FONT}" font-size="9" font-weight="700"
+        fill="{chip['mark_fg']}" text-anchor="middle">{escape(chip['mark'])}</text>"""
     return f"""{svg_open(width, 30)}
   <style>
     .sheen {{ animation-name: sheenmove; animation-duration: 7s;
@@ -618,27 +644,7 @@ def chip_svg(chip, theme_name):
           style="animation-delay:{sheen_delay}s"/>
   </g>
   <rect x="7" y="7" width="16" height="16" rx="4" fill="{chip['mark_bg']}"/>
-  <text x="15" y="19" font-family="{FONT}" font-size="9" font-weight="700"
-        fill="{chip['mark_fg']}" text-anchor="middle">{escape(chip['mark'])}</text>
-  <text x="29" y="20" font-family="{FONT}" font-size="13"
-        fill="{t['text']}">{escape(label)}</text>
-</svg>"""
-
-
-def pause_svg(theme_name):
-    """The 'Pause animations' pill — same dress as the link pills.
-    GitHub renders README images as plain image tags, so no control
-    can pause the page in place; this pill links to STILL.md, the
-    still copy of the page held in the same repository."""
-    t = THEMES[theme_name]
-    label = "Pause animations"
-    width = int(34 + len(label) * 7.1 + 14)
-    return f"""{svg_open(width, 30)}
-  <rect x="0.5" y="0.5" width="{width - 1}" height="29" rx="15"
-        fill="{t['bg']}" stroke="{t['border']}"/>
-  <rect x="7" y="7" width="16" height="16" rx="4" fill="{t['muted']}"/>
-  <rect x="11.5" y="11" width="3" height="8" rx="1" fill="{t['bg']}"/>
-  <rect x="16.5" y="11" width="3" height="8" rx="1" fill="{t['bg']}"/>
+  {mark_inner}
   <text x="29" y="20" font-family="{FONT}" font-size="13"
         fill="{t['text']}">{escape(label)}</text>
 </svg>"""
@@ -752,15 +758,225 @@ def project_svg(project, theme_name, up=None):
 
 # ---------------------------------------------------------------- the pack
 
+# How a crossing is paced (v7). Research first, per Nicholas's
+# direction: a badger is plantigrade and low-slung — it walks with a
+# shuffling, head-low amble, trots jerkily with the rump swaying, and
+# gallops in short bounds; it cannot flex its back like other
+# mustelids, so a bound reads as a whole-body rock: front feet land
+# together and the nose dips, then the hind feet drive it forward
+# and the nose lifts. And badgers constantly stop to snuffle —
+# head down, nose to the ground — their main way of foraging. So no
+# crossing below is one steady run: each is a list of segments,
+# (kind, distance covered by its end, time used by its end), both as
+# fractions of the whole crossing. Kinds: "trot" (level body, small
+# quick bob, slight pitch), "bound" (the rocking gallop above), and
+# "pause" (no distance: settle, two sniffs, then a crouch —
+# anticipation — before moving on). Animation practice backs the
+# shape: layer cycles of different lengths so they never line up,
+# vary a cycle rather than repeat it, ease in and out of poses, and
+# let secondary motion (dust, shadow, grass) follow the main one.
+CROSSINGS = [
+    # trot, a bound in the middle, trot out — no stop
+    [("trot", 0.30, 0.27), ("bound", 0.68, 0.54), ("trot", 1.0, 1.0)],
+    # a sniff in the middle, a bound out of it
+    [("trot", 0.34, 0.30), ("pause", 0.34, 0.44), ("bound", 0.72, 0.69),
+     ("trot", 1.0, 1.0)],
+    # bound first, a sniff late
+    [("bound", 0.40, 0.31), ("trot", 0.62, 0.56), ("pause", 0.62, 0.69),
+     ("trot", 1.0, 1.0)],
+    # no stop: two bounds
+    [("trot", 0.25, 0.28), ("bound", 0.60, 0.55), ("trot", 0.78, 0.79),
+     ("bound", 1.0, 1.0)],
+    # a sniff early, a bound home
+    [("trot", 0.20, 0.19), ("pause", 0.20, 0.33), ("trot", 0.55, 0.59),
+     ("bound", 1.0, 1.0)],
+]
+
+
+def _crossing_css(idx, pattern, dur, cyc, amp, dust_col, grass):
+    """One runner's whole crossing as a single timeline (v7): the
+    travel, the leg cycle, the body pitch and bob, the shadow, the
+    dust and the grass kick all share the crossing's duration, so
+    the pace can change along the way and the legs stop when the
+    badger stops. Returns (css_text, dust_markup, uses_markup)."""
+    move = {0.0: -230.0}      # time s -> translateX px
+    body = {}                 # time s -> (pitch deg, lift px)
+    shadow = {}               # time s -> (scaleX, opacity)
+    windows = []              # (t0, t1, pose) leg-cycle windows
+    contacts = []             # stride-start times while moving
+    t = 0.0
+
+    def body_stop(tt, pitch, lift):
+        body[round(tt, 3)] = (pitch, lift)
+        frac = max(-0.35, min(1.0, lift / amp if amp else 0.0))
+        shadow[round(tt, 3)] = (1.0 - 0.20 * frac, 0.17 - 0.06 * frac)
+
+    def add_window(w0, w1, p):
+        if (windows and windows[-1][2] == p
+                and abs(windows[-1][1] - w0) < 1e-9):
+            windows[-1] = (windows[-1][0], w1, p)
+        else:
+            windows.append((w0, w1, p))
+
+    pose = 0
+    for kind, d_end, t_end in pattern:
+        seg_t = t_end * dur
+        seg_len = seg_t - t
+        if kind == "pause":
+            add_window(t, seg_t, 2)
+            for rel, pitch, lift in (
+                (0.0, 0.0, -0.5), (0.16, 1.0, -0.8), (0.30, 5.5, -1.8),
+                (0.42, 2.0, -0.8), (0.56, 6.0, -2.0), (0.68, 1.5, -0.6),
+                (0.82, 0.5, -0.4), (0.93, -2.2, -1.2), (1.0, -1.0, -0.6),
+            ):
+                body_stop(t + rel * seg_len, pitch, lift)
+        else:
+            stride = cyc * (1.45 if kind == "bound" else 1.0)
+            a = amp if kind == "bound" else amp * 0.55
+            ts = t
+            while ts < seg_t - 1e-9:
+                if seg_t - ts < 0.34 and windows:
+                    # a part-stride too short to read: hold the
+                    # current pose to the segment's end instead of
+                    # squeezing a whole stride into the gap
+                    w0, w1, wp = windows[-1]
+                    windows[-1] = (w0, seg_t, wp)
+                    break
+                step = min(stride, seg_t - ts)
+                contacts.append(ts)
+                for q in range(4):
+                    w0 = ts + step * q / 4.0
+                    if w0 >= seg_t - 1e-9:
+                        break
+                    w1 = min(ts + step * (q + 1) / 4.0, seg_t)
+                    add_window(w0, w1, pose)
+                    pose = (pose + 1) % 4
+                if kind == "trot":
+                    body_stop(ts, 1.2, 0.0)
+                    body_stop(ts + step / 2.0, -1.2, a)
+                    body_stop(ts + step, 1.2, 0.0)
+                else:
+                    body_stop(ts, 3.4, -0.5)
+                    body_stop(ts + step * 0.30, 1.0, a * 0.4)
+                    body_stop(ts + step * 0.55, -3.2, a)
+                    body_stop(ts + step * 0.80, -1.0, a * 0.5)
+                    body_stop(ts + step, 3.4, -0.5)
+                ts += step
+        move[round(seg_t, 3)] = -230.0 + 1240.0 * d_end
+        t = seg_t
+    if 0.0 in body:
+        body[round(dur, 3)] = body[0.0]
+        shadow[round(dur, 3)] = shadow[0.0]
+    move[round(dur, 3)] = 1010.0
+
+    def pct(tt):
+        return f"{100.0 * tt / dur:.2f}%"
+
+    def fmt_stops(table, fmt):
+        return " ".join(
+            f"{pct(tt)} {{ {fmt(v)} }}" for tt, v in sorted(table.items()))
+
+    css = [
+        f"    @keyframes runx{idx} {{ "
+        + fmt_stops(move, lambda v: f"transform: translateX({v:.0f}px);")
+        + " }",
+        f"    @keyframes body{idx} {{ "
+        + fmt_stops(body, lambda v: f"transform: translateY({-v[1]:.1f}px) "
+                                    f"rotate({v[0]:.1f}deg);")
+        + " }",
+        f"    @keyframes shad{idx} {{ "
+        + fmt_stops(shadow, lambda v: f"transform: scaleX({v[0]:.2f}); "
+                                      f"opacity: {v[1]:.2f};")
+        + " }",
+    ]
+    # the leg cycle: each pose visible only inside its own windows.
+    # One shared eps for the whole runner: at a window boundary the
+    # outgoing pose fades and the incoming pose rises over the same
+    # eps interval, so the two always add up to one.
+    eps_r = min([0.04] + [(w1 - w0) / 3.0 for w0, w1, _ in windows])
+    for p in range(4):
+        stops = {}
+        for w0, w1, wp in windows:
+            if wp != p:
+                continue
+            eps = eps_r
+            if w0 > eps:
+                stops[round(w0 - eps, 3)] = 0
+            stops[round(w0, 3)] = 1
+            if w1 - w0 > 2 * eps:
+                stops[round(w1 - eps, 3)] = 1
+            if w1 < dur - 1e-9:
+                stops[round(w1, 3)] = 0
+        first = 1 if (windows and windows[0][2] == p
+                      and windows[0][0] == 0.0) else 0
+        stops[0.0] = first
+        # the loop seam: the value at 100% must equal the value at
+        # 0%, and the change into it must happen in the last 40 ms,
+        # not ramp across the whole gap since this pose's last window
+        last_end = max((w1 for w0, w1, wp in windows if wp == p),
+                       default=0.0)
+        if last_end < dur - eps_r:
+            stops[round(dur - eps_r, 3)] = 0
+        stops[round(dur, 3)] = first
+        css.append(
+            f"    @keyframes pose{idx}_{p} {{ "
+            + fmt_stops(stops, lambda v: f"opacity: {v};") + " }"
+        )
+    # dust: a puff just after some footfalls, never while paused
+    dust_els = []
+    for k in range(3):
+        stops = {0.0: (0, 0.0, 0.0, 0.6), round(dur, 3): (0, 0.0, 0.0, 0.6)}
+        last = -10.0
+        for j, tc in enumerate(contacts):
+            if j % 3 != k or tc - last < 0.95:
+                continue
+            last = tc
+            stops[round(tc, 3)] = (0, 0.0, 0.0, 0.6)
+            stops[round(tc + 0.22, 3)] = (1, -12.0, -3.0, 0.9)
+            stops[round(tc + 0.85, 3)] = (0, -48.0, -11.0, 1.7)
+        css.append(
+            f"    @keyframes dust{idx}_{k} {{ "
+            + fmt_stops(stops, lambda v: f"opacity: {0.5 * v[0]:.2f}; "
+                        f"transform: translate({v[1]:.0f}px, {v[2]:.0f}px) "
+                        f"scale({v[3]:.1f});")
+            + " }"
+        )
+        dust_els.append(
+            f'          <circle class="dust" cx="{-52 - 14 * k}" cy="-3" '
+            f'r="{3.5 + 1.3 * k}" fill="{dust_col}" '
+            f'style="animation-name:dust{idx}_{k};'
+            f'animation-duration:{dur:.1f}s;animation-delay:{0.0:.1f}s"/>'
+        )
+    # the grass tuft at the feet bends just after each footfall
+    kick = {0.0: 0.0, round(dur, 3): 0.0}
+    for tc in contacts:
+        kick[round(tc, 3)] = 0.0
+        kick[round(tc + 0.30, 3)] = -17.0
+        kick[round(tc + 0.62, 3)] = 0.0
+    css.append(
+        f"    @keyframes kick{idx} {{ "
+        + fmt_stops(kick, lambda v: f"transform: rotate({v:.0f}deg);")
+        + " }"
+    )
+    return "\n".join(css), dust_els
+
+
 def badger_scene_svg(theme_name, commits_30d=None):
     """Chubby badgers running across a small landscape, on a loop.
 
     Improvement 1: the pack follows the last 30 days' counted commits —
     extra runners join and everyone speeds up as the count rises — but
     the baseline five at their base pace are the floor and are always
-    drawn, activity or none. Each badger is the four traced poses
-    cycling (opacity, steps), with a small vertical bob, carried across
-    the scene by a linear translate. Transforms/opacity only.
+    drawn, activity or none.
+
+    Version 7: no crossing is one steady run any more. Each runner
+    follows its own pacing pattern from CROSSINGS — trots that break
+    into bounds, bounds that settle back to a trot, and (on three of
+    the five patterns) a full stop to sniff the ground — with the
+    legs, body pitch, shadow, dust and grass all on the same
+    timeline, so a stopped badger's legs stop too. The bound pitches
+    like a real badger's: nose down as the front feet land, nose up
+    as the hind feet drive. Transforms/opacity only.
     """
     t = THEMES[theme_name]
     frames = load_badger_frames()
@@ -784,99 +1000,73 @@ def badger_scene_svg(theme_name, commits_30d=None):
         ]
         n_extra = min(3, commits_30d // 25)
         runners = extras[:n_extra] + runners
-    # Each runner gets its own gait: a bob amplitude, a bob rhythm that
-    # is a different multiple of its stride cycle, and its own dust and
-    # shadow timing — no two badgers move alike or in sync.
-    gaits = [
-        # bob amplitude px, bob-rhythm multiple of the stride cycle
-        (5.0, 1.0), (3.2, 2.0), (6.4, 1.0), (4.2, 2.0), (5.6, 1.0),
-        (2.8, 2.0), (3.8, 1.0), (4.8, 2.0),
-    ]
+    # Each runner keeps its own stride size (the v5 gait amplitudes);
+    # what varies along the way is the pacing pattern above.
+    amps = [5.0, 3.2, 6.4, 4.2, 5.6, 2.8, 3.8, 4.8]
     dust_col = "#b09a72" if theme_name == "light" else "#8a7350"
-    bob_css = []
+    anim = f'animation-duration:{{:.1f}}s;animation-delay:{{:.1f}}s'
+    runner_css = []
     runner_els = []
     for idx, (scale, gy, dur, delay, cyc, phase) in enumerate(runners):
         dur = dur / speed
         cyc = max(0.34, cyc / speed)
-        amp, mult = gaits[idx % len(gaits)]
-        bob_dur = cyc * mult
-        bob_delay = -phase * bob_dur
-        tilt = 1.0 + (idx % 3) * 0.5
-        bob_css.append(
-            f"""    .bob{idx} {{ animation-name: bob{idx};
-                animation-timing-function: ease-in-out;
-                animation-iteration-count: infinite; }}
-    @keyframes bob{idx} {{ 0%, 100% {{ transform: translateY(0px) rotate(0deg); }}
-                     35% {{ transform: translateY({-amp:.1f}px) rotate({-tilt:.1f}deg); }}
-                     60% {{ transform: translateY(0px) rotate({tilt * 0.6:.1f}deg); }}
-                     82% {{ transform: translateY({-amp * 0.45:.1f}px) rotate(0deg); }} }}
-    .shadow{idx} {{ animation-name: shadow{idx};
-                animation-timing-function: ease-in-out;
-                animation-iteration-count: infinite; }}
-    @keyframes shadow{idx} {{ 0%, 60%, 100% {{ transform: scaleX(1); opacity: 0.17; }}
-                     35% {{ transform: scaleX(0.8); opacity: 0.10; }}
-                     82% {{ transform: scaleX(0.9); opacity: 0.13; }} }}"""
-        )
+        amp = amps[idx % len(amps)]
+        pattern = CROSSINGS[idx % len(CROSSINGS)]
+        css, dust_els = _crossing_css(idx, pattern, dur, cyc, amp,
+                                      dust_col, grass)
+        runner_css.append(css)
+        for k in range(3):
+            dust_els[k] = dust_els[k].replace(
+                "animation-delay:0.0s", f"animation-delay:{delay:.1f}s")
         uses = []
         for i in range(len(frames)):
-            pdelay = -((phase + i / len(frames)) % 1.0) * cyc
             uses.append(
                 f'          <use href="#bf{i}" class="pose p{i}" '
-                f'style="animation-duration:{cyc:.2f}s;'
-                f'animation-delay:{pdelay:.3f}s"/>'
-            )
-        dust = []
-        for k in range(3):
-            ddelay = bob_delay - k * bob_dur / 3.0
-            dust.append(
-                f'          <circle class="dust" cx="{-52 - 14 * k}" '
-                f'cy="-3" r="{3.5 + 1.3 * k}" fill="{dust_col}" '
-                f'style="animation-duration:{bob_dur:.2f}s;'
-                f'animation-delay:{ddelay:.3f}s"/>'
+                f'style="animation-name:pose{idx}_{i};'
+                f'animation-duration:{dur:.1f}s;'
+                f'animation-delay:{delay:.1f}s"/>'
             )
         runner_els.append(
-            f"""    <g class="runner" style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s">
+            f"""    <g class="runner" style="animation-name:runx{idx};animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s">
       <g transform="translate(0 {gy})">
         <g transform="scale({scale:.2f})">
-          <ellipse class="shadow{idx}" cx="0" cy="3" rx="60" ry="6"
+          <ellipse class="rshadow" cx="0" cy="3" rx="60" ry="6"
             fill="#000000" opacity="0.17"
-            style="transform-box:fill-box;transform-origin:center;animation-duration:{bob_dur:.2f}s;animation-delay:{bob_delay:.3f}s"/>
-{chr(10).join(dust)}
+            style="animation-name:shad{idx};animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s"/>
+{chr(10).join(dust_els)}
           <path class="kick" d="M-40 0 l-3 -12 l-1 12 l-4 -10 l1 10 Z"
             fill="{grass}" opacity="0.55"
-            style="transform-box:fill-box;transform-origin:50% 100%;animation-duration:{bob_dur:.2f}s;animation-delay:{bob_delay:.3f}s"/>
-          <g class="bob{idx}" style="animation-duration:{bob_dur:.2f}s;animation-delay:{bob_delay:.3f}s">
+            style="animation-name:kick{idx};animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s"/>
+          <g class="bod" style="animation-name:body{idx};animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s">
 {chr(10).join(uses)}
           </g>
         </g>
       </g>
     </g>"""
         )
-    bob_css_text = "\n".join(bob_css)
+    runner_css_text = "\n".join(runner_css)
     tufts = "\n".join(
         f'    <path d="M{x} 231 l4 -11 l4 11 l4 -9 l3 9 Z" fill="{grass}" opacity="0.45"/>'
         for x in (36, 120, 210, 470, 590, 690, 828)
     )
     return f"""{svg_open(880, 232)}
   <style>
-    .runner {{ animation-name: runx; animation-timing-function: linear;
+    .runner {{ animation-timing-function: linear;
                animation-iteration-count: infinite; }}
-    @keyframes runx {{ from {{ transform: translateX(-230px); }}
-                      to {{ transform: translateX(1010px); }} }}
-{bob_css_text}
-    .pose {{ opacity: 0; animation-name: cyc; animation-timing-function: steps(1, end);
+    .bod {{ animation-timing-function: linear;
+            animation-iteration-count: infinite;
+            transform-box: fill-box; transform-origin: 50% 100%; }}
+    .pose {{ opacity: 0; animation-timing-function: linear;
              animation-iteration-count: infinite; }}
-    @keyframes cyc {{ 0% {{ opacity: 1; }} 25% {{ opacity: 0; }} 100% {{ opacity: 0; }} }}
-    .dust {{ opacity: 0; animation-name: dustp;
-             animation-timing-function: ease-out;
+    .rshadow {{ animation-timing-function: linear;
+                animation-iteration-count: infinite;
+                transform-box: fill-box; transform-origin: center; }}
+    .dust {{ opacity: 0; animation-timing-function: linear;
              animation-iteration-count: infinite; }}
-    @keyframes dustp {{ 0% {{ opacity: 0; transform: translate(0px, 0px) scale(0.6); }}
-                       22% {{ opacity: 0.5; }}
-                       100% {{ opacity: 0; transform: translate(-48px, -11px) scale(1.7); }} }}
-    .kick {{ animation-name: kickbend; animation-timing-function: ease-in-out;
-             animation-iteration-count: infinite; }}
-    @keyframes kickbend {{ 0%, 55%, 100% {{ transform: rotate(0deg); }}
-                          75% {{ transform: rotate(-17deg); }} }}
+    .kick {{ animation-timing-function: linear;
+             animation-iteration-count: infinite;
+             transform-box: fill-box; transform-origin: 50% 100%; }}
+{runner_css_text}
 {SUN_CSS}
     .cloud {{ animation-name: drift; animation-timing-function: linear;
               animation-iteration-count: infinite; }}
@@ -901,8 +1091,8 @@ def badger_scene_svg(theme_name, commits_30d=None):
     @keyframes flap {{ 0%, 100% {{ transform: scaleY(1) rotate(0deg); }}
                       50% {{ transform: scaleY(0.3) rotate(-5deg); }} }}
     @media (prefers-reduced-motion: reduce) {{
-      .runner, .pose, .sunrays, .sunhalo, .cloud, .bird, .flap, .dust, .kick,
-      [class^="bob"], [class^="shadow"] {{ animation: none !important; }}
+      .runner, .pose, .bod, .rshadow, .dust, .kick, .sunrays, .sunhalo,
+      .cloud, .bird, .flap {{ animation: none !important; }}
       .pose {{ opacity: 0; }} .p0 {{ opacity: 1; }}
       .bird, .dust {{ opacity: 0; }}
     }}
@@ -940,7 +1130,6 @@ def badger_scene_svg(theme_name, commits_30d=None):
 {tufts}
 {chr(10).join(runner_els)}
 </svg>"""
-
 
 def now_svg(data, stats, theme_name):
     """Improvement 3: the 'now' strip — the project whose repository
@@ -1293,10 +1482,20 @@ def closing_svg(theme_name):
     """Improvement 6: the closing scene — the badgers reach a burrow
     and settle. The burrow is generated, traced artwork (v4): a
     layered earth mound with an arched entrance, a loose-earth rim,
-    grass and stones. One badger sleeps in front of the entrance
-    (its Zs drift up and fade — the scene's one small loop besides
-    the sun's rays), one sits to the left, and the front-facing
-    badger sits facing the reader."""
+    grass and stones. One badger sleeps in front of the entrance,
+    one sits to the left, and the front-facing badger sits facing
+    the reader.
+
+    Version 7: they do things, in plain sight — the sitter scratches
+    its neck with a hind paw in two bursts a cycle, tilting its head
+    into the scratch (the paw is a small overlay in the scene's flat
+    style, resting on the ground between bursts); the front-facing
+    badger shifts its weight from side to side with a squash as it
+    leans, looking around; the sleeper scrapes its front paw in
+    bursts, kicking up dust, and settles lower in two stages before
+    easing back. The traced poses are single flattened drawings, so
+    the moving paws are overlays matched to the art's colours; each
+    badger keeps its own cycle length, so nothing moves in sync."""
     t = THEMES[theme_name]
     frames = load_badger_frames()
     hill, hill2, sun, grass = scene_scenery(theme_name)
@@ -1306,6 +1505,7 @@ def closing_svg(theme_name):
         for i, x in enumerate((60, 215, 420, 770))
     )
     firefly_col = "#e3b341" if theme_name == "dark" else "#bf8700"
+    dust_col = "#b09a72" if theme_name == "light" else "#8a7350"
     flies = "\n".join(
         f'  <circle class="firefly" cx="{x}" cy="{y}" r="2.2" '
         f'fill="{firefly_col}" style="animation-duration:{dur:.1f}s;animation-delay:{dly:.1f}s"/>'
@@ -1345,12 +1545,98 @@ def closing_svg(theme_name):
                        28% {{ transform: rotate(-1.8deg); }}
                        55% {{ transform: rotate(0deg) translateY(-1px); }}
                        78% {{ transform: rotate(1.5deg); }} }}
-    .frontsway {{ animation-name: frontsw; animation-duration: 5.1s;
+    .frontshift {{ animation-name: frontshift; animation-duration: 7.3s;
              animation-timing-function: ease-in-out;
              animation-iteration-count: infinite;
              transform-box: fill-box; transform-origin: 50% 100%; }}
-    @keyframes frontsw {{ 0%, 100% {{ transform: rotate(-1deg) translateY(0px); }}
-                         50% {{ transform: rotate(1deg) translateY(-1.2px); }} }}
+    @keyframes frontshift {{ 0%, 100% {{ transform: translate(0px, 0px) rotate(0deg) scale(1, 1); }}
+                         18% {{ transform: translate(-2.2px, 0.4px) rotate(-1.6deg) scale(1.012, 0.988); }}
+                         38% {{ transform: translate(-1.8px, 0px) rotate(-1.2deg) scale(1.008, 0.992); }}
+                         55% {{ transform: translate(0.6px, -0.8px) rotate(0.4deg) scale(0.996, 1.006); }}
+                         74% {{ transform: translate(2.2px, 0.4px) rotate(1.6deg) scale(1.012, 0.988); }}
+                         90% {{ transform: translate(1.6px, 0px) rotate(1.1deg) scale(1.008, 0.992); }} }}
+    .frontbob {{ animation-name: frontbob; animation-duration: 3.1s;
+             animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite; }}
+    @keyframes frontbob {{ 0%, 100% {{ transform: translateY(0px); }}
+                         50% {{ transform: translateY(-1.1px); }} }}
+    .scratchtilt {{ animation-name: scratchtilt; animation-duration: 9.7s;
+             animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite;
+             transform-box: fill-box; transform-origin: 50% 100%; }}
+    @keyframes scratchtilt {{ 0%, 4% {{ transform: rotate(0deg); }}
+                         10% {{ transform: rotate(2.2deg); }}
+                         12.5% {{ transform: rotate(2.7deg); }}
+                         15% {{ transform: rotate(1.9deg); }}
+                         17.5% {{ transform: rotate(2.7deg); }}
+                         20% {{ transform: rotate(1.9deg); }}
+                         22.5% {{ transform: rotate(2.5deg); }}
+                         27%, 55% {{ transform: rotate(0deg); }}
+                         61% {{ transform: rotate(2.2deg); }}
+                         63.5% {{ transform: rotate(2.7deg); }}
+                         66% {{ transform: rotate(1.9deg); }}
+                         68.5% {{ transform: rotate(2.7deg); }}
+                         71% {{ transform: rotate(2deg); }}
+                         76%, 100% {{ transform: rotate(0deg); }} }}
+    .scratchpaw {{ animation-name: scratchpaw; animation-duration: 9.7s;
+             animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite;
+             transform-box: fill-box; transform-origin: 18% 18%; }}
+    @keyframes scratchpaw {{ 0%, 4% {{ transform: rotate(0deg); }}
+                         10% {{ transform: rotate(-64deg); }}
+                         12.5% {{ transform: rotate(-57deg); }}
+                         15% {{ transform: rotate(-66deg); }}
+                         17.5% {{ transform: rotate(-57deg); }}
+                         20% {{ transform: rotate(-66deg); }}
+                         22.5% {{ transform: rotate(-59deg); }}
+                         27%, 55% {{ transform: rotate(0deg); }}
+                         61% {{ transform: rotate(-64deg); }}
+                         63.5% {{ transform: rotate(-57deg); }}
+                         66% {{ transform: rotate(-66deg); }}
+                         68.5% {{ transform: rotate(-57deg); }}
+                         71% {{ transform: rotate(-61deg); }}
+                         76%, 100% {{ transform: rotate(0deg); }} }}
+    .settle {{ animation-name: settle; animation-duration: 11s;
+             animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite;
+             transform-box: fill-box; transform-origin: 50% 100%; }}
+    @keyframes settle {{ 0%, 100% {{ transform: translateY(0px) scaleY(1); }}
+                         20% {{ transform: translateY(0.7px) scaleY(0.993); }}
+                         48% {{ transform: translateY(0.7px) scaleY(0.993); }}
+                         58% {{ transform: translateY(1.5px) scaleY(0.985); }}
+                         82% {{ transform: translateY(1.5px) scaleY(0.985); }} }}
+    .scrapepaw {{ animation-name: scrapepaw; animation-duration: 11s;
+             animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite; }}
+    @keyframes scrapepaw {{ 0%, 6% {{ transform: translateX(0px); }}
+                         8% {{ transform: translateX(-4px); }}
+                         9.5% {{ transform: translateX(0px); }}
+                         11% {{ transform: translateX(-5px); }}
+                         12.5% {{ transform: translateX(0px); }}
+                         14% {{ transform: translateX(-4px); }}
+                         15.5%, 52% {{ transform: translateX(0px); }}
+                         54% {{ transform: translateX(-4px); }}
+                         55.5% {{ transform: translateX(0px); }}
+                         57% {{ transform: translateX(-5px); }}
+                         58.5% {{ transform: translateX(0px); }}
+                         60% {{ transform: translateX(-4px); }}
+                         61.5%, 100% {{ transform: translateX(0px); }} }}
+    .scrapedust {{ opacity: 0; animation-name: scrapedust; animation-duration: 11s;
+             animation-timing-function: ease-out;
+             animation-iteration-count: infinite; }}
+    @keyframes scrapedust {{ 0%, 7% {{ opacity: 0; transform: translate(0px, 0px) scale(0.7); }}
+                         10% {{ opacity: 0.5; }}
+                         16%, 52% {{ opacity: 0; transform: translate(-11px, -4px) scale(1.6); }}
+                         55% {{ opacity: 0.5; transform: translate(0px, 0px) scale(0.7); }}
+                         62%, 100% {{ opacity: 0; transform: translate(-11px, -4px) scale(1.6); }} }}
+    .scrapedust2 {{ opacity: 0; animation-name: scrapedust2; animation-duration: 11s;
+             animation-timing-function: ease-out;
+             animation-iteration-count: infinite; }}
+    @keyframes scrapedust2 {{ 0%, 9% {{ opacity: 0; transform: translate(0px, 0px) scale(0.7); }}
+                         12% {{ opacity: 0.45; }}
+                         18%, 54% {{ opacity: 0; transform: translate(-9px, -3px) scale(1.5); }}
+                         57% {{ opacity: 0.45; transform: translate(0px, 0px) scale(0.7); }}
+                         64%, 100% {{ opacity: 0; transform: translate(-9px, -3px) scale(1.5); }} }}
     .sway {{ animation-name: swayb; animation-duration: 4.3s;
              animation-timing-function: ease-in-out;
              animation-iteration-count: infinite; }}
@@ -1369,7 +1655,9 @@ def closing_svg(theme_name):
     @keyframes twinkle {{ 0%, 100% {{ opacity: 0.15; }}
                          50% {{ opacity: 0.65; }} }}
     @media (prefers-reduced-motion: reduce) {{
-      .z, .sunrays, .sunhalo, .breathe, .look, .frontsway, .sway, .firefly, .twinkle {{ animation: none !important; }}
+      .z, .sunrays, .sunhalo, .breathe, .look, .frontshift, .frontbob,
+      .scratchtilt, .scratchpaw, .settle, .scrapepaw, .scrapedust,
+      .scrapedust2, .sway, .firefly, .twinkle {{ animation: none !important; }}
       .z {{ opacity: 0.7; }}
       .firefly {{ opacity: 0.5; }}
     }}
@@ -1387,9 +1675,28 @@ def closing_svg(theme_name):
   <rect x="0" y="118" width="880" height="58" fill="{hill}" opacity="0.55"/>
   {burrow_at(618, 171, 440)}
 {tufts}
-  <g class="look">{badger_at(frames, 1, 168, 162, 62)}</g>
-  <g class="frontsway">{front_at(322, 168, 56)}</g>
-  <g class="breathe">{badger_at(frames, 3, 618, 169, 120)}</g>
+  <g class="scratchtilt">
+    <g class="look">{badger_at(frames, 1, 168, 162, 62)}</g>
+    <g transform="translate(170 146)"><g class="scratchpaw">
+      <path d="M-5 -4 C2 -2 8 2 13 7 L9 13 C4 9 -2 6 -6 3 Z"
+            fill="#77685a"/>
+      <ellipse cx="19" cy="13" rx="7.5" ry="4.6"
+               transform="rotate(18 19 13)" fill="#524641"/>
+      <path d="M23 9.5 l3.5 1 M23.5 13 l3.8 0.6 M22.5 16 l3.2 1.6"
+            stroke="#8a7a68" stroke-width="1.1" fill="none"
+            stroke-linecap="round"/>
+    </g></g>
+  </g>
+  <g class="frontshift"><g class="frontbob">{front_at(322, 168, 56)}</g></g>
+  <g class="settle"><g class="breathe">{badger_at(frames, 3, 618, 169, 120)}</g></g>
+  <g class="scrapepaw">
+    <ellipse cx="660" cy="166" rx="9" ry="4" fill="#524641"/>
+    <path d="M665 162.5 l3.5 0.8 M666 166 l3.8 0.3 M665 169.5 l3.5 -0.6"
+          stroke="#8a7a68" stroke-width="1" fill="none"
+          stroke-linecap="round"/>
+  </g>
+  <circle class="scrapedust" cx="652" cy="167" r="3" fill="{dust_col}"/>
+  <circle class="scrapedust2" cx="649" cy="165" r="2.2" fill="{dust_col}"/>
 {flies}
   <text class="z" x="682" y="110" font-family="{FONT}" font-size="14"
         font-weight="700" fill="{t['muted']}">Z</text>
@@ -1624,8 +1931,8 @@ def main():
         for item in data["stack"]:
             made.append(write(f"stack/{item['id']}-{theme}.svg",
                               stack_svg(item, theme)))
-        made.append(write(f"pause-{theme}.svg", pause_svg(theme)))
-    # Still copies of everything, for the Pause pill's page (STILL.md).
+    # Still copies of everything, for STILL.md (kept in the
+    # repo, unlinked since the Pause pill was removed in v7).
     for name in list(made):
         with open(os.path.join(ASSETS, name), encoding="utf-8") as fh:
             write(f"still/{name}", stillify(fh.read()))
