@@ -94,6 +94,12 @@
                 animation-direction: alternate; }
     @keyframes suncore { from { opacity: 0.32; transform: scale(0.97); }
                          to { opacity: 0.68; transform: scale(1.06); } }
+    .sundisc { animation-name: sundisc; animation-duration: 6s;
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite;
+                animation-direction: alternate; }
+    @keyframes sundisc { from { transform: scale(0.98) rotate(-1.1deg); }
+                         to { transform: scale(1.02) rotate(1.1deg); } }
     .cloud { animation-name: drift; animation-timing-function: linear;
               animation-iteration-count: infinite; }
     @keyframes drift { from { transform: translateX(-170px); }
@@ -118,7 +124,7 @@
                       50% { transform: scaleY(0.3) rotate(-5deg); } }
     @media (prefers-reduced-motion: reduce) {
       .runner, .pose, .bod, .rshadow, .dust, .kick, .sunrays, .sunhalo,
-      .sunray, .suncore, .cloud, .bird, .flap { animation: none !important; }
+      .sunray, .suncore, .sundisc, .cloud, .bird, .flap { animation: none !important; }
       .pose { opacity: 0; } .p0 { opacity: 1; }
       .bird, .dust { opacity: 0; }
     }
@@ -1086,7 +1092,8 @@
     <line class="sunray" x1="804.0" y1="23.2" x2="808.0" y2="16.3" style="transform-origin:792px 44px;animation-delay:-3.20s"/>
     <line class="sunray" x1="812.8" y1="32.0" x2="819.7" y2="28.0" style="transform-origin:792px 44px;animation-delay:-3.52s"/>
   </g>
-  <circle cx="792" cy="44" r="19" fill="url(#sun-main)"/>
+  <circle class="sundisc" cx="792" cy="44" r="19" fill="url(#sun-main)"
+     style="transform-origin:792px 44px"/>
   <circle class="suncore" cx="792" cy="44" r="14"
      fill="#ffd33d" opacity="0.5"
      style="transform-origin:792px 44px"/>

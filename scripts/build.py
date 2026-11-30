@@ -175,6 +175,34 @@ together on top of them"):
    badger track (PAWPRINT_D, copied verbatim — five toes with
    claw marks, one broad pad), the same artwork as the repo
    README trails, in place of the ellipse-cluster print.
+
+Version 10 (Nicholas, 29 Nov 2026, on v9: "the footer badgers
+now don't look consistent with the header ones"; and on the
+sun: "the sun animation also needs to have its circle move,
+one thing being static throws off the animation" — plus his
+follow-up that the sun's motion looked unnatural):
+1. the closing badgers are traced artwork again, from the same
+   generation-plus-trace pipeline as the header badgers (work/
+   trace_u5.py): a sitting badger and a sleeping badger generated
+   in the header badgers' exact art direction, and the digging
+   badger is the page's own front-facing traced badger. The
+   acting limbs are traced pieces of the same artwork, split at
+   the joints by clipping (one drawing, shown in overlapping
+   bands), so each paw is still the end of a limb chain rotating
+   at the real pivots — hip/stifle/ankle for the neck scratch,
+   shoulder/elbow/wrist for the dig — with anticipation,
+   overshoot on the returns, and ground contact, exactly as v9
+   set out; the sleeper's stretch, settle and breathing carry
+   its drawn legs with the body. The v9 hand-drawn rigs are gone.
+2. the sun follows researched natural-animation practice
+   (layered, non-uniform periods so nothing beats in unison;
+   per-ray staggered negative delays; ease-in-out alternate
+   pulses; restraint): its main disc — the one part that sat
+   still while the rays and halo moved — now has its own slow
+   whole-sun shimmer, a 6 s ease-in-out alternate scale and
+   ±1.1° rock, on a different period from the halo's 3.6 s
+   breathing, the core's 3.6 s pulse, the rays' 4.5 s shimmer
+   and 120 s rotation.
 """
 
 import json
@@ -550,6 +578,210 @@ def burrow_at(x, y, display_w):
     )
 
 
+# ------------------------------------------------- update-5 traced art
+# The closing scene's badgers (Version 10): traced artwork from the
+# same pipeline as the header badgers (work/trace_u5.py) — a sitting
+# badger, a sleeping badger, and two single limbs (a hind leg and a
+# front arm) generated in the same art direction. Each JSON holds one
+# frame in the shape _art_frame parses.
+
+_SIT = None
+_SLEEP = None
+_HIND = None
+_ARM = None
+
+
+def load_sit():
+    global _SIT
+    if _SIT is None:
+        _SIT = _art_frame("badger_sit.json")
+    return _SIT
+
+
+def load_sleep():
+    global _SLEEP
+    if _SLEEP is None:
+        _SLEEP = _art_frame("badger_sleep.json")
+    return _SLEEP
+
+
+def load_hind():
+    global _HIND
+    if _HIND is None:
+        _HIND = _art_frame("leg_hind.json")
+    return _HIND
+
+
+def load_arm():
+    global _ARM
+    if _ARM is None:
+        _ARM = _art_frame("arm_front.json")
+    return _ARM
+
+
+def _piece_defs(pid, frame, dh):
+    """<defs> for one traced piece: drawn dh tall, its base at the
+    local origin, centred on x=0 (the front badger's convention)."""
+    dw = frame["orig_w"] * dh / frame["orig_h"]
+    s = dw / frame["width"]
+    return (
+        f'    <g id="{pid}"><g transform="translate({-dw / 2:.1f} '
+        f'{-dh:.1f}) scale({s:.4f})">{frame["inner"]}</g></g>'
+    )
+
+
+def sit_defs():
+    return _piece_defs("bsit", load_sit(), 120.0)
+
+
+def sleep_defs():
+    fr = load_sleep()
+    return _piece_defs("bsleep", fr, 250.0 * fr["orig_h"] / fr["orig_w"])
+
+
+def _limb_defs(pid, frame, total_h):
+    """<defs> for a traced limb: drawn total_h tall with its TOP
+    centre at the local origin, extending straight down (+y)."""
+    dw = frame["orig_w"] * total_h / frame["orig_h"]
+    s = dw / frame["width"]
+    return (
+        f'    <g id="{pid}"><g transform="translate({-dw / 2:.1f} 0) '
+        f'scale({s:.4f})">{frame["inner"]}</g></g>'
+    )
+
+
+def hind_defs(total_h):
+    return _limb_defs("bhind", load_hind(), total_h)
+
+
+def arm_defs(total_h):
+    return _limb_defs("barm", load_arm(), total_h)
+
+
+def limb_rest(statics, seg1, seg2):
+    """The three bands' rest-pose transforms, as SVG transform
+    attribute strings: the same forward kinematics as limb_css at
+    zero animated delta. The bands carry these as attributes so a
+    copy with animations switched off (the stills, reduced motion)
+    still shows the folded rest pose; the CSS animation overrides
+    the attribute while it runs."""
+    import math
+
+    s1, s2, s3 = statics
+    l1, l2 = seg1, seg2 - seg1
+    t1 = s1
+    t2 = t1 + s2
+    t3 = t2 + s3
+    kx = l1 * -math.sin(math.radians(t1))
+    ky = l1 * math.cos(math.radians(t1))
+    ax = kx + l2 * -math.sin(math.radians(t2))
+    ay = ky + l2 * math.cos(math.radians(t2))
+    return (
+        f"rotate({t1:.1f})",
+        f"translate({kx:.1f}, {ky:.1f}) rotate({t2:.1f})",
+        f"translate({ax:.1f}, {ay:.1f}) rotate({t3:.1f})",
+    )
+
+
+def limb_bands(pid, total_h, width, seg1, seg2, cls1, cls2, cls3,
+               rest=None):
+    """The three bands of one traced limb (see limb_css for their
+    motion) as SIBLING groups inside a wrapper placed at the hip /
+    shoulder: band 1 the piece's rows up to the first joint, band 2
+    the rows between the joints, band 3 the foot — each band the
+    whole traced drawing used once, clipped to its rows, the bands
+    overlapping a few units so no gap opens at a joint. Band 1's
+    local origin is the hip; band 2's is the stifle / elbow (its
+    drawing is shifted up by seg1); band 3's is the ankle / wrist
+    (shifted by seg2). Nothing nests: each band is placed by its
+    own keyframes, computed by forward kinematics in limb_css, so
+    the chain cannot drift apart."""
+    ov = 3.0
+
+    def clip(cid, dy, a, b):
+        return (
+            f'<clipPath id="{cid}"><rect x="{-width / 2 - 3:.1f}" '
+            f'y="{a + dy:.1f}" width="{width + 6:.1f}" '
+            f'height="{b - a:.1f}"/></clipPath>'
+        )
+
+    def band(cid, dy, cls, posed):
+        attr = f' transform="{posed}"' if posed else ""
+        return (
+            f'<g class="{cls}"{attr}><g clip-path="url(#{cid})">'
+            f'<use href="#{pid}" transform="translate(0 {dy:.1f})"/>'
+            f'</g></g>'
+        )
+
+    clips = (
+        f'<defs>{clip(pid + "-c1", 0, -3, seg1 + ov)}'
+        f'{clip(pid + "-c2", -seg1, seg1 - ov, seg2 + ov)}'
+        f'{clip(pid + "-c3", -seg2, seg2 - ov, total_h + 3)}</defs>'
+    )
+    rest = rest or (None, None, None)
+    return (
+        clips
+        + band(pid + "-c1", 0, cls1, rest[0])
+        + band(pid + "-c2", -seg1, cls2, rest[1])
+        + band(pid + "-c3", -seg2, cls3, rest[2])
+    )
+
+
+def _sample_channel(chan, p):
+    if p <= chan[0][0]:
+        return chan[0][1]
+    for (p0, v0), (p1, v1) in zip(chan, chan[1:]):
+        if p <= p1:
+            return v0 + (v1 - v0) * (p - p0) / (p1 - p0)
+    return chan[-1][1]
+
+
+def limb_css(cls1, cls2, cls3, chan1, chan2, chan3, statics, seg1, seg2):
+    """The @keyframes for a limb_bands limb. The channels give each
+    joint's animated rotation delta over the cycle (percent,
+    degrees); the statics are the joints' rest angles. Band 1's
+    keyframes are its total rotation about the hip / shoulder;
+    bands 2 and 3 are placed by forward kinematics — each keyframe
+    carries the joint's position as a translate plus the band's
+    total rotation — so the bands stay joined at the real pivots
+    at every keyframe. A downward limb rotated by a total of T
+    points along (-sin T, cos T)."""
+    import math
+
+    s1, s2, s3 = statics
+    l1, l2 = seg1, seg2 - seg1
+    pcts = sorted({p for chan in (chan1, chan2, chan3) for p, _ in chan})
+    lines = {cls1: [], cls2: [], cls3: []}
+    for p in pcts:
+        a1 = _sample_channel(chan1, p)
+        a2 = _sample_channel(chan2, p)
+        a3 = _sample_channel(chan3, p)
+        t1 = s1 + a1
+        t2 = t1 + s2 + a2
+        t3 = t2 + s3 + a3
+        kx = l1 * -math.sin(math.radians(t1))
+        ky = l1 * math.cos(math.radians(t1))
+        ax = kx + l2 * -math.sin(math.radians(t2))
+        ay = ky + l2 * math.cos(math.radians(t2))
+        sel = f"{p:g}%"
+        lines[cls1].append(
+            f"                         {sel} {{ transform: "
+            f"rotate({t1:.1f}deg); }}")
+        lines[cls2].append(
+            f"                         {sel} {{ transform: "
+            f"translate({kx:.1f}px, {ky:.1f}px) "
+            f"rotate({t2:.1f}deg); }}")
+        lines[cls3].append(
+            f"                         {sel} {{ transform: "
+            f"translate({ax:.1f}px, {ay:.1f}px) "
+            f"rotate({t3:.1f}deg); }}")
+    out = []
+    for cls in (cls1, cls2, cls3):
+        body = "\n".join(lines[cls])
+        out.append(f"    @keyframes {cls} {{\n{body} }}")
+    return "\n".join(out)
+
+
 def sun_markup(cx, cy, r, theme_name, gid):
     """A drawn sun: soft halo, layered discs with a warm radial
     gradient, and a ring of rays turning very slowly. The rotation is
@@ -590,7 +822,8 @@ def sun_markup(cx, cy, r, theme_name, gid):
      style="transform-origin:{cx}px {cy}px">
 {chr(10).join(rays)}
   </g>
-  <circle cx="{cx}" cy="{cy}" r="{r}" fill="url(#{gid})"/>
+  <circle class="sundisc" cx="{cx}" cy="{cy}" r="{r}" fill="url(#{gid})"
+     style="transform-origin:{cx}px {cy}px"/>
   <circle class="suncore" cx="{cx}" cy="{cy}" r="{r * 0.72:.0f}"
      fill="{hi}" opacity="0.5"
      style="transform-origin:{cx}px {cy}px"/>"""
@@ -619,7 +852,13 @@ SUN_CSS = """
                 animation-iteration-count: infinite;
                 animation-direction: alternate; }
     @keyframes suncore { from { opacity: 0.32; transform: scale(0.97); }
-                         to { opacity: 0.68; transform: scale(1.06); } }"""
+                         to { opacity: 0.68; transform: scale(1.06); } }
+    .sundisc { animation-name: sundisc; animation-duration: 6s;
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite;
+                animation-direction: alternate; }
+    @keyframes sundisc { from { transform: scale(0.98) rotate(-1.1deg); }
+                         to { transform: scale(1.02) rotate(1.1deg); } }"""
 
 
 def scene_scenery(theme_name):
@@ -1150,7 +1389,7 @@ def badger_scene_svg(theme_name, commits_30d=None):
                       50% {{ transform: scaleY(0.3) rotate(-5deg); }} }}
     @media (prefers-reduced-motion: reduce) {{
       .runner, .pose, .bod, .rshadow, .dust, .kick, .sunrays, .sunhalo,
-      .sunray, .suncore, .cloud, .bird, .flap {{ animation: none !important; }}
+      .sunray, .suncore, .sundisc, .cloud, .bird, .flap {{ animation: none !important; }}
       .pose {{ opacity: 0; }} .p0 {{ opacity: 1; }}
       .bird, .dust {{ opacity: 0; }}
     }}
@@ -1640,151 +1879,57 @@ def _grooves(x, y):
 
 
 def sitter_badger():
-    """The sitter, in profile facing right, drawn as a rig in a
-    local frame with the ground at y=0: body and head, a static near
-    front leg, and a two-segment hind leg (thigh from the hip, shin
-    from the stifle, foot from the ankle) that lifts to scratch the
-    badger's neck. Local spans: x -33..35, y -59..0."""
-    head = _joint(12, -38, 0, f"""
-      <g class="sithead" style="transform-box:fill-box;transform-origin:11px 21px">
-        <circle cx="-5" cy="-15" r="4.6" fill="{FUR_FAR}"/>
-        <circle cx="-5" cy="-15" r="2.2" fill="{FUR_LT}"/>
-        <path d="M-9 2 C-11 -8 -6 -17 3 -19 C12 -21 20 -16 22 -8 L23 -2
-                 C23 2 19 4 14 4 L-2 4 C-6 4 -8 3 -9 2 Z" fill="{FUR}"/>
-        <path d="M-6 -14 C0 -18 9 -18 14 -14 C7 -15 -1 -14 -6 -11 Z"
-              fill="{FUR_LT}" opacity="0.8"/>
-        <path d="M5 -6 C11 -8 19 -6 22 -2 C23 1 20 4 14 4 L3 4
-                 C1 1 2 -4 5 -6 Z" fill="{CREAM}"/>
-        <path d="M-7 -13 C0 -16 9 -14 14 -9 L16 -5 C9 -8 1 -8 -4 -5
-                 C-7 -7 -8 -10 -7 -13 Z" fill="{DARK}"/>
-        <circle cx="8" cy="-7.5" r="1.9" fill="{NOSE}"/>
-        <circle cx="8.7" cy="-8.2" r="0.65" fill="#ffffff" opacity="0.85"/>
-        <ellipse cx="21.6" cy="-1.2" rx="2.5" ry="1.9" fill="{NOSE}"/>
-      </g>""")
-    thigh = _joint(-14, -22, -38, _seg(
-        "thigh", 14, 10, FUR_DK,
-        deco=(f'<ellipse cx="1.5" cy="9" rx="3" ry="4.4" '
-              f'transform="rotate(15 1.5 9)" fill="{CREAM}" '
-              f'opacity="0.8"/>'),
-        inner=_joint(0, 14, 62, _seg(
-            "shin", 10, 8, FUR_DK,
-            inner=_joint(0, 10, -24, _foot("sitfoot", 7.5, DARK))))))
+    """The sitter (Version 10): the traced sitting badger (the same
+    generation-plus-trace family as the header badgers), drawn 120
+    tall in its local frame with the ground at y=0, and its hind leg
+    a traced limb (see limb_bands / limb_css)
+    jointed at hip (-10.5, -21.6).
+    At rest the leg folds along the ground — thigh forward, shin
+    tucked back under it, foot flat — its paw over the body's own
+    drawn hind paw; in the scratch bursts the whole chain unfolds
+    up to the cheek, wobbles there, and folds back with an
+    overshoot. Local spans: x -52..52, y -120..0."""
+    leg = limb_bands("bhind", 54, 27.0, 26, 44,
+                     "thigh", "shin", "sitfoot",
+                     rest=limb_rest((-62, 128, -154), 26, 44))
     return f"""
-  <g transform="translate(165 162)"><g class="sitbody">
-    <path d="M-25 -12 C-31 -10 -33 -5 -30 -2 C-26 0 -22 -2 -21 -5
-             C-20 -8 -22 -11 -25 -12 Z" fill="{FUR_DK}"/>
-    <path d="M-24 0 C-30 -12 -29 -28 -20 -39 C-11 -49 4 -51 13 -45
-             C21 -39 23 -27 21 -16 C20 -7 18 -2 16 0 Z" fill="{FUR}"/>
-    <path d="M-19 -40 C-10 -48 3 -49 11 -44 C2 -45 -9 -44 -16 -37 Z"
-          fill="{FUR_LT}" opacity="0.85"/>
-    <path d="M13 -45 C21 -39 23 -27 21 -16 C20 -7 18 -2 16 0 L7 0
-             C11 -13 12 -29 13 -45 Z" fill="{CREAM}"/>
-    <ellipse cx="-16" cy="-1.9" rx="5.2" ry="2.1" fill="{FUR_FAR}"/>
-    <ellipse cx="8" cy="-2" rx="4.8" ry="2" fill="{FUR_FAR}"/>
-    <circle cx="17" cy="-26" r="4.4" fill="{FUR}"/>
-    <path d="M13.2 -26 C13 -17 13.4 -7 14.2 -2.4 L20.8 -2.4
-             C21.4 -7 21.4 -17 20.8 -26 Q17 -28.6 13.2 -26 Z" fill="{FUR}"/>
-    <ellipse cx="17.4" cy="-2.2" rx="5.4" ry="2.2" fill="{DARK}"/>
-    {_grooves(15.8, -3.1)}
-    {head}
-    {thigh}
+  <g transform="translate(165 163) scale(0.517)"><g class="sitbody">
+    <use href="#bsit"/>
+    <g transform="translate(-10.5 -21.6)">{leg}</g>
   </g></g>"""
 
 
 def front_badger():
-    """The front-facing badger, drawn as a rig in a local frame with
-    the ground at y=0: a round body with the face and cream front
-    drawn on it, one static paw, and a two-segment digging arm
-    (upper arm from the shoulder, forearm from the elbow, foot from
-    the ankle) on the viewer's right. Local spans: x -22..24,
-    y -52..0."""
-    arm = _joint(13, -21, -12, _seg(
-        "digupper", 10, 8.5, FUR_DK,
-        inner=_joint(0, 10, 18, _seg(
-            "digfore", 9, 7.5, FUR_DK,
-            inner=_joint(0, 9, -6, _foot(None, 6.5, DARK))))))
+    """The front-facing badger (Version 10): the page's own traced
+    front badger — the very artwork the "now" strip uses — at 54
+    tall, with a traced front arm jointed at the shoulder
+    (20.4, -50.4) in the body's 120-tall local frame. At rest the
+    arm hangs down the body's right edge, its paw over the body's
+    own drawn right paw; in the digging bursts it cocks back,
+    plants, and rakes at shoulder, elbow and wrist while the body
+    pitches onto each stroke (frontshift / frontbob / digbody, as
+    before). Local spans: x -46..46, y -120..0."""
+    arm = limb_bands("barm", 50, 23.7, 22, 40,
+                     "digupper", "digfore", "digfoot",
+                     rest=limb_rest((-8, 10, -4), 22, 40))
     return f"""
-  <g transform="translate(322 168)"><g class="frontshift"><g class="frontbob"><g class="digbody">
-    <path d="M-18 -40 C-19 -47 -16 -51 -12 -50 C-8 -49 -7 -44 -9 -39 Z"
-          fill="{FUR_FAR}"/>
-    <path d="M18 -40 C19 -47 16 -51 12 -50 C8 -49 7 -44 9 -39 Z"
-          fill="{FUR_FAR}"/>
-    <path d="M-21 0 C-22 -18 -18 -38 -9 -47 C-4 -52 4 -52 9 -47
-             C18 -38 22 -18 21 0 Z" fill="{FUR}"/>
-    <path d="M-13 -45 C-6 -50 6 -50 13 -45 C6 -47 -6 -47 -13 -45 Z"
-          fill="{FUR_LT}" opacity="0.85"/>
-    <path d="M-16 -45 C-10 -44 -7 -36 -7 -26 C-7 -18 -9 -10 -12 -5
-             C-15 -12 -17 -28 -16 -45 Z" fill="{DARK}"/>
-    <path d="M16 -45 C10 -44 7 -36 7 -26 C7 -18 9 -10 12 -5
-             C15 -12 17 -28 16 -45 Z" fill="{DARK}"/>
-    <path d="M-6 -47 C-2 -49 2 -49 6 -47 C7 -36 6 -24 4 -14 L-4 -14
-             C-6 -24 -7 -36 -6 -47 Z" fill="{CREAM}"/>
-    <path d="M-9 -20 C-5 -23 5 -23 9 -20 C13 -12 12 -4 8 -1 L-8 -1
-             C-12 -4 -13 -12 -9 -20 Z" fill="{CREAM}"/>
-    <circle cx="-10.5" cy="-24" r="2.3" fill="{NOSE}"/>
-    <circle cx="-9.7" cy="-24.8" r="0.7" fill="#ffffff" opacity="0.85"/>
-    <circle cx="10.5" cy="-24" r="2.3" fill="{NOSE}"/>
-    <circle cx="11.3" cy="-24.8" r="0.7" fill="#ffffff" opacity="0.85"/>
-    <ellipse cx="0" cy="-13.5" rx="3.2" ry="2.3" fill="{NOSE}"/>
-    <path d="M0 -11.2 L0 -9.6 M0 -9.6 Q-2 -8 -3.8 -8.8
-             M0 -9.6 Q2 -8 3.8 -8.8" stroke="{NOSE}" stroke-width="0.8"
-          fill="none" stroke-linecap="round"/>
-    <ellipse cx="-12" cy="-2.2" rx="5.5" ry="2.4" fill="{DARK}"/>
-    {_grooves(-14, -3.2)}
-    {arm}
+  <g transform="translate(322 168) scale(0.45)"><g class="frontshift"><g class="frontbob"><g class="digbody">
+    <use href="#bfront"/>
+    <g transform="translate(20.4 -50.4)">{arm}</g>
   </g></g></g></g>"""
 
 
 def sleeper_badger():
-    """The sleeper, lying stretched out facing right, drawn as a rig
-    in a local frame with the ground at y=0: a long low body, its
-    head resting at the front, a folded hind leg drawn into the
-    body's rear, and a two-segment front leg (upper arm from the
-    shoulder, forearm from the elbow, foot from the ankle) lying
-    flat along the ground ahead of the chest. The leg rides inside
-    the stretch/settle/breathe wrappers, so it moves with the body;
-    its own motion is a slow press — shoulder down, elbow flexing so
-    the foot drags a little along the ground, toes pressing — and,
-    while the body stretches, an elbow bend that takes up the
-    lengthening so the foot stays planted. Local spans: x -62..61,
-    y -42..0."""
-    head = _joint(32, -16, 0, f"""
-      <g class="sleephead" style="transform-box:fill-box;transform-origin:11px 16px">
-        <circle cx="-3" cy="-12" r="4.2" fill="{FUR_FAR}"/>
-        <circle cx="-3" cy="-12" r="2" fill="{FUR_LT}"/>
-        <path d="M-8 4 C-11 -4 -6 -13 4 -15 C14 -17 23 -11 25 -3 L25 5
-                 C25 10 20 12 13 12 L0 12 C-5 12 -7 8 -8 4 Z" fill="{FUR}"/>
-        <path d="M8 2 C14 0 21 1 24 4 C25 8 21 11 14 11 L6 11
-                 C4 8 5 4 8 2 Z" fill="{CREAM}"/>
-        <path d="M-5 -11 C3 -14 12 -12 17 -7 L19 -2 C12 -5 3 -5 -2 -3
-                 C-5 -5 -6 -8 -5 -11 Z" fill="{DARK}"/>
-        <path d="M8 -3.5 Q11 -1.8 14 -3.5" stroke="{NOSE}"
-              stroke-width="1.1" fill="none" stroke-linecap="round"/>
-        <ellipse cx="23.8" cy="3.4" rx="2.6" ry="2" fill="{NOSE}"/>
-      </g>""")
-    leg = _joint(34, -14, -31, _seg(
-        "slupper", 12, 8.5, FUR_DK,
-        inner=_joint(0, 12, -53, _seg(
-            "slfore", 12, 7.5, FUR_DK,
-            inner=_joint(0, 12, 84, _foot("slpaw", 6.5, DARK))))))
+    """The sleeper (Version 10): the traced sleeping badger, lying
+    stretched out with its eyes closed, drawn 250 wide in its local
+    frame with the ground at y=0. Its drawn legs ride inside the
+    stretch / settle / breathe wrappers, so the whole body —
+    front legs included — lengthens into the slow waking stretch,
+    settles lower in stages, and breathes, as in v9. Local spans:
+    x -125..125, y -113..0."""
     return f"""
-  <g transform="translate(618 169)"><g class="stretch"><g class="settle"><g class="breathe">
-    <path d="M-54 -14 C-60 -12 -62 -7 -59 -4 C-55 -2 -51 -4 -50 -7
-             C-49 -10 -51 -13 -54 -14 Z" fill="{FUR_DK}"/>
-    <path d="M-56 -2 C-58 -18 -48 -32 -30 -37 C-8 -42 16 -40 32 -33
-             C48 -27 56 -17 57 -7 C57 -2 54 0 48 0 L-48 0
-             C-54 0 -55.5 -1 -56 -2 Z" fill="{FUR}"/>
-    <path d="M-42 -31 C-22 -38 6 -39 24 -34 C4 -35 -20 -34 -38 -27 Z"
-          fill="{FUR_LT}" opacity="0.85"/>
-    <path d="M-50 -8 C-30 -3 20 -3 44 -7 C46 -3 44 0 38 0 L-40 0
-             C-47 0 -49 -3 -50 -8 Z" fill="{CREAM}"/>
-    <path d="M-54 -16 C-45 -18 -37 -11 -36 -3 L-36 0 L-54 0 Z"
-          fill="{FUR_DK}" opacity="0.5"/>
-    <ellipse cx="-31" cy="-2.2" rx="6" ry="2.4" fill="{DARK}"/>
-    {_grooves(-33.5, -3.2)}
-    <ellipse cx="45" cy="-1.9" rx="4.6" ry="1.9" fill="{FUR_FAR}"/>
-    {leg}
-    {head}
+  <g transform="translate(610 170) scale(0.6)"><g class="stretch"><g class="settle"><g class="breathe">
+    <use href="#bsleep"/>
   </g></g></g></g>"""
 
 
@@ -1828,9 +1973,47 @@ def closing_svg(theme_name):
     return overshoots a degree or two before settling
     (follow-through), and no dust or detached part remains — ground
     contact and weight carry the actions. The traced burrow,
-    scenery and cycle lengths are unchanged."""
+    scenery and cycle lengths are unchanged.
+
+    Version 10: the three badgers are traced artwork again (see
+    sitter_badger / front_badger / sleeper_badger) — v9's drawn
+    rigs did not read as the same badgers as the header's traced
+    ones. The scratch and dig keep v9's jointed-limb principles
+    on traced limb pieces; the sleeper's stretch is unchanged."""
     t = THEMES[theme_name]
     hill, hill2, sun, grass = scene_scenery(theme_name)
+    sit_css = limb_css(
+        "thigh", "shin", "sitfoot",
+        [(0, 0), (6, 0), (8, 7), (12, -96), (14, -91), (16, -99),
+         (18, -91), (20, -99), (22, -94), (25, -96), (29, 5), (32, 0),
+         (54, 0), (56, 7), (60, -96), (62, -91), (64, -99), (66, -91),
+         (68, -99), (70, -94), (73, -96), (77, 5), (80, 0), (100, 0)],
+        [(0, 0), (6, 0), (8, -6), (12, -77), (14, -72), (16, -82),
+         (18, -72), (20, -82), (22, -75), (25, -77), (29, 6), (32, 0),
+         (54, 0), (56, -6), (60, -77), (62, -72), (64, -82), (66, -72),
+         (68, -82), (70, -75), (73, -77), (77, 6), (80, 0), (100, 0)],
+        [(0, 0), (6, 0), (8, 6), (12, 88), (14, 82), (16, 94),
+         (18, 82), (20, 94), (22, 85), (25, 88), (29, -6), (32, 0),
+         (54, 0), (56, 6), (60, 88), (62, 82), (64, 94), (66, 82),
+         (68, 94), (70, 85), (73, 88), (77, -6), (80, 0), (100, 0)],
+        (-62, 128, -154), 26, 44)
+    dig_css = limb_css(
+        "digupper", "digfore", "digfoot",
+        [(0, 0), (5, 0), (7, 7), (9, -10), (12, 13), (14, -4),
+         (16, -10), (19, 13), (21, -4), (23, -10), (26, 13), (29, 3),
+         (33, 0), (50, 0), (53, 7), (55, -10), (58, 13), (60, -4),
+         (62, -10), (65, 13), (67, -4), (69, -10), (72, 13), (75, 3),
+         (79, 0), (100, 0)],
+        [(0, 0), (5, 0), (7, -10), (9, 12), (12, -4), (14, -14),
+         (16, 12), (19, -4), (21, -14), (23, 12), (26, -4), (29, 6),
+         (33, 0), (50, 0), (53, -10), (55, 12), (58, -4), (60, -14),
+         (62, 12), (65, -4), (67, -14), (69, 12), (72, -4), (75, 6),
+         (79, 0), (100, 0)],
+        [(0, 0), (5, 0), (9, 10), (12, -6), (16, 10), (19, -6),
+         (23, 10), (26, -6), (29, 4), (33, 0), (50, 0), (55, 10),
+         (58, -6), (62, 10), (65, -6), (69, 10), (72, -6), (75, 4),
+         (79, 0), (100, 0)],
+        (-8, 10, -4), 22, 40)
     tufts = "\n".join(
         f'    <g class="sway" style="transform-box:fill-box;transform-origin:50% 100%;animation-delay:{-0.9 * i:.1f}s">'
         f'<path d="M{x} 175 l4 -11 l4 11 l4 -9 l3 9 Z" fill="{grass}" opacity="0.45"/></g>'
@@ -1902,69 +2085,13 @@ def closing_svg(theme_name):
     .thigh {{ animation-name: thigh; animation-duration: 9.7s;
              animation-timing-function: ease-in-out;
              animation-iteration-count: infinite; }}
-    @keyframes thigh {{ 0%, 6% {{ transform: rotate(0deg); }}
-                         11% {{ transform: rotate(-67deg); }}
-                         13% {{ transform: rotate(-63.5deg); }}
-                         15% {{ transform: rotate(-69deg); }}
-                         17% {{ transform: rotate(-63.5deg); }}
-                         19% {{ transform: rotate(-69deg); }}
-                         21% {{ transform: rotate(-65deg); }}
-                         24% {{ transform: rotate(-67deg); }}
-                         28% {{ transform: rotate(3deg); }}
-                         31%, 55% {{ transform: rotate(0deg); }}
-                         60% {{ transform: rotate(-67deg); }}
-                         62% {{ transform: rotate(-63.5deg); }}
-                         64% {{ transform: rotate(-69deg); }}
-                         66% {{ transform: rotate(-63.5deg); }}
-                         68% {{ transform: rotate(-69deg); }}
-                         70% {{ transform: rotate(-65deg); }}
-                         73% {{ transform: rotate(-67deg); }}
-                         77% {{ transform: rotate(3deg); }}
-                         80%, 100% {{ transform: rotate(0deg); }} }}
     .shin {{ animation-name: shin; animation-duration: 9.7s;
              animation-timing-function: ease-in-out;
              animation-iteration-count: infinite; }}
-    @keyframes shin {{ 0%, 6% {{ transform: rotate(0deg); }}
-                         11% {{ transform: rotate(-78deg); }}
-                         13% {{ transform: rotate(-70deg); }}
-                         15% {{ transform: rotate(-82deg); }}
-                         17% {{ transform: rotate(-70deg); }}
-                         19% {{ transform: rotate(-82deg); }}
-                         21% {{ transform: rotate(-74deg); }}
-                         24% {{ transform: rotate(-78deg); }}
-                         28% {{ transform: rotate(5deg); }}
-                         31%, 55% {{ transform: rotate(0deg); }}
-                         60% {{ transform: rotate(-78deg); }}
-                         62% {{ transform: rotate(-70deg); }}
-                         64% {{ transform: rotate(-82deg); }}
-                         66% {{ transform: rotate(-70deg); }}
-                         68% {{ transform: rotate(-82deg); }}
-                         70% {{ transform: rotate(-74deg); }}
-                         73% {{ transform: rotate(-78deg); }}
-                         77% {{ transform: rotate(5deg); }}
-                         80%, 100% {{ transform: rotate(0deg); }} }}
     .sitfoot {{ animation-name: sitfoot; animation-duration: 9.7s;
              animation-timing-function: ease-in-out;
              animation-iteration-count: infinite; }}
-    @keyframes sitfoot {{ 0%, 6% {{ transform: rotate(0deg); }}
-                         11% {{ transform: rotate(100deg); }}
-                         13% {{ transform: rotate(92deg); }}
-                         15% {{ transform: rotate(104deg); }}
-                         17% {{ transform: rotate(92deg); }}
-                         19% {{ transform: rotate(104deg); }}
-                         21% {{ transform: rotate(97deg); }}
-                         24% {{ transform: rotate(100deg); }}
-                         28% {{ transform: rotate(-6deg); }}
-                         31%, 55% {{ transform: rotate(0deg); }}
-                         60% {{ transform: rotate(100deg); }}
-                         62% {{ transform: rotate(92deg); }}
-                         64% {{ transform: rotate(104deg); }}
-                         66% {{ transform: rotate(92deg); }}
-                         68% {{ transform: rotate(104deg); }}
-                         70% {{ transform: rotate(97deg); }}
-                         73% {{ transform: rotate(100deg); }}
-                         77% {{ transform: rotate(-6deg); }}
-                         80%, 100% {{ transform: rotate(0deg); }} }}
+{sit_css}
     .sithead {{ animation-name: sithead; animation-duration: 9.7s;
              animation-timing-function: ease-in-out;
              animation-iteration-count: infinite; }}
@@ -1995,55 +2122,13 @@ def closing_svg(theme_name):
     .digupper {{ animation-name: digupper; animation-duration: 5.9s;
              animation-timing-function: ease-in-out;
              animation-iteration-count: infinite; }}
-    @keyframes digupper {{ 0%, 5% {{ transform: rotate(0deg); }}
-                         7% {{ transform: rotate(7deg); }}
-                         9% {{ transform: rotate(-10deg); }}
-                         12% {{ transform: rotate(13deg); }}
-                         14% {{ transform: rotate(-4deg); }}
-                         16% {{ transform: rotate(-10deg); }}
-                         19% {{ transform: rotate(13deg); }}
-                         21% {{ transform: rotate(-4deg); }}
-                         23% {{ transform: rotate(-10deg); }}
-                         26% {{ transform: rotate(13deg); }}
-                         29% {{ transform: rotate(3deg); }}
-                         33%, 50% {{ transform: rotate(0deg); }}
-                         53% {{ transform: rotate(7deg); }}
-                         55% {{ transform: rotate(-10deg); }}
-                         58% {{ transform: rotate(13deg); }}
-                         60% {{ transform: rotate(-4deg); }}
-                         62% {{ transform: rotate(-10deg); }}
-                         65% {{ transform: rotate(13deg); }}
-                         67% {{ transform: rotate(-4deg); }}
-                         69% {{ transform: rotate(-10deg); }}
-                         72% {{ transform: rotate(13deg); }}
-                         75% {{ transform: rotate(3deg); }}
-                         79%, 100% {{ transform: rotate(0deg); }} }}
     .digfore {{ animation-name: digfore; animation-duration: 5.9s;
              animation-timing-function: ease-in-out;
              animation-iteration-count: infinite; }}
-    @keyframes digfore {{ 0%, 5% {{ transform: rotate(0deg); }}
-                         7% {{ transform: rotate(-10deg); }}
-                         9% {{ transform: rotate(12deg); }}
-                         12% {{ transform: rotate(-4deg); }}
-                         14% {{ transform: rotate(-14deg); }}
-                         16% {{ transform: rotate(12deg); }}
-                         19% {{ transform: rotate(-4deg); }}
-                         21% {{ transform: rotate(-14deg); }}
-                         23% {{ transform: rotate(12deg); }}
-                         26% {{ transform: rotate(-4deg); }}
-                         29% {{ transform: rotate(6deg); }}
-                         33%, 50% {{ transform: rotate(0deg); }}
-                         53% {{ transform: rotate(-10deg); }}
-                         55% {{ transform: rotate(12deg); }}
-                         58% {{ transform: rotate(-4deg); }}
-                         60% {{ transform: rotate(-14deg); }}
-                         62% {{ transform: rotate(12deg); }}
-                         65% {{ transform: rotate(-4deg); }}
-                         67% {{ transform: rotate(-14deg); }}
-                         69% {{ transform: rotate(12deg); }}
-                         72% {{ transform: rotate(-4deg); }}
-                         75% {{ transform: rotate(6deg); }}
-                         79%, 100% {{ transform: rotate(0deg); }} }}
+    .digfoot {{ animation-name: digfoot; animation-duration: 5.9s;
+             animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite; }}
+{dig_css}
     .settle {{ animation-name: settle; animation-duration: 11s;
              animation-timing-function: ease-in-out;
              animation-iteration-count: infinite;
@@ -2126,9 +2211,9 @@ def closing_svg(theme_name):
     @keyframes twinkle {{ 0%, 100% {{ opacity: 0.15; }}
                          50% {{ opacity: 0.65; }} }}
     @media (prefers-reduced-motion: reduce) {{
-      .z, .sunrays, .sunhalo, .sunray, .suncore, .breathe,
+      .z, .sunrays, .sunhalo, .sunray, .suncore, .sundisc, .breathe,
       .frontshift, .frontbob, .sitbody, .thigh, .shin, .sitfoot,
-      .sithead, .digbody, .digupper, .digfore, .settle, .stretch,
+      .sithead, .digbody, .digupper, .digfore, .digfoot, .settle, .stretch,
       .slupper, .slfore, .slpaw, .sleephead, .sway, .firefly,
       .twinkle {{ animation: none !important; }}
       .z {{ opacity: 0.7; }}
@@ -2137,6 +2222,11 @@ def closing_svg(theme_name):
   </style>
   <defs>
 {burrow_defs()}
+{front_defs()}
+{sit_defs()}
+{sleep_defs()}
+{hind_defs(54)}
+{arm_defs(50)}
   </defs>
   <rect width="880" height="176" fill="{t['bg']}"/>
 {sun_markup(72, 36, 15, theme_name, "sun-close")}
