@@ -7,18 +7,29 @@
                         30% { opacity: 0.85; }
                         100% { opacity: 0; transform: translateY(-12px); } }
 
-    .sunhalo { animation-name: sunpulse; animation-duration: 5s;
+    .sunhalo { animation-name: sunpulse; animation-duration: 3.6s;
                 animation-timing-function: ease-in-out;
                 animation-iteration-count: infinite;
                 animation-direction: alternate; }
-    @keyframes sunpulse { from { opacity: 0.05; transform: scale(0.93); }
-                         to { opacity: 0.17; transform: scale(1.08); } }
-    .sunrays { animation-name: sunspin, sunshimmer; animation-duration: 240s, 4.5s;
+    @keyframes sunpulse { from { opacity: 0.04; transform: scale(0.88); }
+                         to { opacity: 0.22; transform: scale(1.18); } }
+    .sunrays { animation-name: sunspin, sunshimmer; animation-duration: 120s, 4.5s;
                 animation-timing-function: linear, ease-in-out;
                 animation-iteration-count: infinite, infinite;
                 animation-direction: normal, alternate; }
     @keyframes sunspin { to { transform: rotate(360deg); } }
-    @keyframes sunshimmer { from { opacity: 0.42; } to { opacity: 0.88; } }
+    @keyframes sunshimmer { from { opacity: 0.5; } to { opacity: 0.95; } }
+    .sunray { animation-name: sunray; animation-duration: 3.84s;
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite; }
+    @keyframes sunray { 0%, 100% { transform: scale(0.78); opacity: 0.55; }
+                        50% { transform: scale(1.16); opacity: 1; } }
+    .suncore { animation-name: suncore; animation-duration: 3.6s;
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite;
+                animation-direction: alternate; }
+    @keyframes suncore { from { opacity: 0.32; transform: scale(0.97); }
+                         to { opacity: 0.68; transform: scale(1.06); } }
     .breathe { animation-name: breathe; animation-duration: 3.9s;
                 animation-timing-function: ease-in-out;
                 animation-iteration-count: infinite;
@@ -96,19 +107,64 @@
     .scrapepaw { animation-name: scrapepaw; animation-duration: 11s;
              animation-timing-function: ease-in-out;
              animation-iteration-count: infinite; }
+    .scrapepaw2 { animation-name: scrapepaw; animation-duration: 11s;
+             animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite;
+             animation-delay: -0.45s; }
     @keyframes scrapepaw { 0%, 6% { transform: translateX(0px); }
-                         8% { transform: translateX(-4px); }
+                         8% { transform: translateX(-6px); }
                          9.5% { transform: translateX(0px); }
-                         11% { transform: translateX(-5px); }
+                         11% { transform: translateX(-7px); }
                          12.5% { transform: translateX(0px); }
-                         14% { transform: translateX(-4px); }
+                         14% { transform: translateX(-6px); }
                          15.5%, 52% { transform: translateX(0px); }
-                         54% { transform: translateX(-4px); }
+                         54% { transform: translateX(-6px); }
                          55.5% { transform: translateX(0px); }
-                         57% { transform: translateX(-5px); }
+                         57% { transform: translateX(-7px); }
                          58.5% { transform: translateX(0px); }
-                         60% { transform: translateX(-4px); }
+                         60% { transform: translateX(-6px); }
                          61.5%, 100% { transform: translateX(0px); } }
+    .stretch { animation-name: stretch; animation-duration: 11s;
+             animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite;
+             transform-box: fill-box; transform-origin: 4% 96%; }
+    @keyframes stretch { 0%, 48% { transform: scale(1, 1) rotate(0deg); }
+                         58% { transform: scale(1.035, 0.978) rotate(0.9deg); }
+                         66% { transform: scale(1.04, 0.975) rotate(1deg); }
+                         76%, 100% { transform: scale(1, 1) rotate(0deg); } }
+    .digpaw { animation-name: digpaw; animation-duration: 5.9s;
+             animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite;
+             transform-box: fill-box; transform-origin: 80% 20%; }
+    @keyframes digpaw { 0%, 6% { transform: translateX(0px) rotate(0deg); }
+                         8% { transform: translateX(-4.5px) rotate(-5deg); }
+                         10% { transform: translateX(0px) rotate(0deg); }
+                         12% { transform: translateX(-5px) rotate(-6deg); }
+                         14% { transform: translateX(0px) rotate(0deg); }
+                         16% { transform: translateX(-4.5px) rotate(-5deg); }
+                         18%, 52% { transform: translateX(0px) rotate(0deg); }
+                         54% { transform: translateX(-4.5px) rotate(-5deg); }
+                         56% { transform: translateX(0px) rotate(0deg); }
+                         58% { transform: translateX(-5px) rotate(-6deg); }
+                         60% { transform: translateX(0px) rotate(0deg); }
+                         62% { transform: translateX(-4.5px) rotate(-5deg); }
+                         64%, 100% { transform: translateX(0px) rotate(0deg); } }
+    .digdust { opacity: 0; animation-name: digdust; animation-duration: 5.9s;
+             animation-timing-function: ease-out;
+             animation-iteration-count: infinite; }
+    @keyframes digdust { 0%, 7% { opacity: 0; transform: translate(0px, 0px) scale(0.7); }
+                         11% { opacity: 0.5; }
+                         17%, 53% { opacity: 0; transform: translate(-10px, -3.5px) scale(1.5); }
+                         57% { opacity: 0.5; transform: translate(0px, 0px) scale(0.7); }
+                         63%, 100% { opacity: 0; transform: translate(-10px, -3.5px) scale(1.5); } }
+    .digdust2 { opacity: 0; animation-name: digdust2; animation-duration: 5.9s;
+             animation-timing-function: ease-out;
+             animation-iteration-count: infinite; }
+    @keyframes digdust2 { 0%, 9% { opacity: 0; transform: translate(0px, 0px) scale(0.7); }
+                         13% { opacity: 0.45; }
+                         19%, 55% { opacity: 0; transform: translate(-8px, -3px) scale(1.4); }
+                         59% { opacity: 0.45; transform: translate(0px, 0px) scale(0.7); }
+                         65%, 100% { opacity: 0; transform: translate(-8px, -3px) scale(1.4); } }
     .scrapedust { opacity: 0; animation-name: scrapedust; animation-duration: 11s;
              animation-timing-function: ease-out;
              animation-iteration-count: infinite; }
@@ -143,9 +199,11 @@
     @keyframes twinkle { 0%, 100% { opacity: 0.15; }
                          50% { opacity: 0.65; } }
     @media (prefers-reduced-motion: reduce) {
-      .z, .sunrays, .sunhalo, .breathe, .look, .frontshift, .frontbob,
-      .scratchtilt, .scratchpaw, .settle, .scrapepaw, .scrapedust,
-      .scrapedust2, .sway, .firefly, .twinkle { animation: none !important; }
+      .z, .sunrays, .sunhalo, .sunray, .suncore, .breathe, .look,
+      .frontshift, .frontbob, .digpaw, .digdust, .digdust2,
+      .scratchtilt, .scratchpaw, .settle, .stretch, .scrapepaw,
+      .scrapepaw2, .scrapedust, .scrapedust2, .sway, .firefly,
+      .twinkle { animation: none !important; }
       .z { opacity: 0.7; }
       .firefly { opacity: 0.5; }
     }
@@ -2012,21 +2070,23 @@
   <g class="sunrays" stroke="#d29922" stroke-width="3.5"
      stroke-linecap="round" opacity="0.65"
      style="transform-origin:72px 36px">
-    <line x1="92.0" y1="36.0" x2="100.0" y2="36.0"/>
-    <line x1="89.3" y1="46.0" x2="96.2" y2="50.0"/>
-    <line x1="82.0" y1="53.3" x2="86.0" y2="60.2"/>
-    <line x1="72.0" y1="56.0" x2="72.0" y2="64.0"/>
-    <line x1="62.0" y1="53.3" x2="58.0" y2="60.2"/>
-    <line x1="54.7" y1="46.0" x2="47.8" y2="50.0"/>
-    <line x1="52.0" y1="36.0" x2="44.0" y2="36.0"/>
-    <line x1="54.7" y1="26.0" x2="47.8" y2="22.0"/>
-    <line x1="62.0" y1="18.7" x2="58.0" y2="11.8"/>
-    <line x1="72.0" y1="16.0" x2="72.0" y2="8.0"/>
-    <line x1="82.0" y1="18.7" x2="86.0" y2="11.8"/>
-    <line x1="89.3" y1="26.0" x2="96.2" y2="22.0"/>
+    <line class="sunray" x1="92.0" y1="36.0" x2="100.0" y2="36.0" style="transform-origin:72px 36px;animation-delay:-0.00s"/>
+    <line class="sunray" x1="89.3" y1="46.0" x2="96.2" y2="50.0" style="transform-origin:72px 36px;animation-delay:-0.32s"/>
+    <line class="sunray" x1="82.0" y1="53.3" x2="86.0" y2="60.2" style="transform-origin:72px 36px;animation-delay:-0.64s"/>
+    <line class="sunray" x1="72.0" y1="56.0" x2="72.0" y2="64.0" style="transform-origin:72px 36px;animation-delay:-0.96s"/>
+    <line class="sunray" x1="62.0" y1="53.3" x2="58.0" y2="60.2" style="transform-origin:72px 36px;animation-delay:-1.28s"/>
+    <line class="sunray" x1="54.7" y1="46.0" x2="47.8" y2="50.0" style="transform-origin:72px 36px;animation-delay:-1.60s"/>
+    <line class="sunray" x1="52.0" y1="36.0" x2="44.0" y2="36.0" style="transform-origin:72px 36px;animation-delay:-1.92s"/>
+    <line class="sunray" x1="54.7" y1="26.0" x2="47.8" y2="22.0" style="transform-origin:72px 36px;animation-delay:-2.24s"/>
+    <line class="sunray" x1="62.0" y1="18.7" x2="58.0" y2="11.8" style="transform-origin:72px 36px;animation-delay:-2.56s"/>
+    <line class="sunray" x1="72.0" y1="16.0" x2="72.0" y2="8.0" style="transform-origin:72px 36px;animation-delay:-2.88s"/>
+    <line class="sunray" x1="82.0" y1="18.7" x2="86.0" y2="11.8" style="transform-origin:72px 36px;animation-delay:-3.20s"/>
+    <line class="sunray" x1="89.3" y1="26.0" x2="96.2" y2="22.0" style="transform-origin:72px 36px;animation-delay:-3.52s"/>
   </g>
   <circle cx="72" cy="36" r="15" fill="url(#sun-close)"/>
-  <circle cx="72" cy="36" r="11" fill="#f0b72f" opacity="0.5"/>
+  <circle class="suncore" cx="72" cy="36" r="11"
+     fill="#f0b72f" opacity="0.5"
+     style="transform-origin:72px 36px"/>
   <circle class="twinkle" cx="210" cy="22" r="1.6" fill="#e3b341" style="animation-duration:3.4s;animation-delay:0.0s"/>
   <circle class="twinkle" cx="388" cy="14" r="1.6" fill="#e3b341" style="animation-duration:4.2s;animation-delay:-1.4s"/>
   <circle class="twinkle" cx="560" cy="26" r="1.6" fill="#e3b341" style="animation-duration:3.8s;animation-delay:-2.2s"/>
@@ -2052,16 +2112,32 @@
             stroke-linecap="round"/>
     </g></g>
   </g>
-  <g class="frontshift"><g class="frontbob"><g transform="translate(322 168) scale(0.467)"><use href="#bfront"/></g></g></g>
-  <g class="settle"><g class="breathe"><g transform="translate(618 169) scale(0.802 0.802)"><use href="#bf3"/></g></g></g>
-  <g class="scrapepaw">
-    <ellipse cx="660" cy="166" rx="9" ry="4" fill="#524641"/>
-    <path d="M665 162.5 l3.5 0.8 M666 166 l3.8 0.3 M665 169.5 l3.5 -0.6"
-          stroke="#8a7a68" stroke-width="1" fill="none"
-          stroke-linecap="round"/>
+  <g class="frontshift"><g class="frontbob"><g transform="translate(322 168) scale(0.467)"><use href="#bfront"/></g>
+    <g class="digpaw">
+      <path d="M331 155 C335 158 338 161 340 164 L334 168 C332 165 330 161 329 158 Z"
+            fill="#77685a"/>
+      <ellipse cx="337" cy="165.5" rx="7.5" ry="4.2" fill="#524641"/>
+      <path d="M341 162.3 l3.4 0.6 M342 165.5 l3.6 0.2 M341 168.7 l3.3 -0.5"
+            stroke="#a08a72" stroke-width="1.1" fill="none"
+            stroke-linecap="round"/>
+    </g>
+    <circle class="digdust" cx="330" cy="167" r="2.8" fill="#8a7350"/>
+    <circle class="digdust2" cx="328" cy="165" r="2" fill="#8a7350"/>
+  </g></g>
+  <g class="stretch">
+    <g class="settle"><g class="breathe"><g transform="translate(618 169) scale(0.802 0.802)"><use href="#bf3"/></g></g></g>
+    <g class="scrapepaw2">
+      <ellipse cx="648" cy="161" rx="8" ry="3.6" fill="#453c36"/>
+    </g>
+    <g class="scrapepaw">
+      <ellipse cx="660" cy="166" rx="10.5" ry="4.6" fill="#524641"/>
+      <path d="M666 162.6 l3.8 0.8 M667 166.2 l4 0.3 M666 169.6 l3.8 -0.6"
+            stroke="#a08a72" stroke-width="1.1" fill="none"
+            stroke-linecap="round"/>
+    </g>
+    <circle class="scrapedust" cx="652" cy="167" r="3" fill="#8a7350"/>
+    <circle class="scrapedust2" cx="649" cy="165" r="2.2" fill="#8a7350"/>
   </g>
-  <circle class="scrapedust" cx="652" cy="167" r="3" fill="#8a7350"/>
-  <circle class="scrapedust2" cx="649" cy="165" r="2.2" fill="#8a7350"/>
   <circle class="firefly" cx="120" cy="96" r="2.2" fill="#e3b341" style="animation-duration:7.0s;animation-delay:-1.0s"/>
   <circle class="firefly" cx="300" cy="74" r="2.2" fill="#e3b341" style="animation-duration:9.0s;animation-delay:-4.0s"/>
   <circle class="firefly" cx="520" cy="92" r="2.2" fill="#e3b341" style="animation-duration:8.0s;animation-delay:-2.5s"/>

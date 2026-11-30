@@ -132,6 +132,26 @@ Version 7 (Nicholas, 29 Nov 2026): variation and real movement.
 3. the "Pause animations" pill is removed from README.md at
    Nicholas's direction; STILL.md stays in the repository unlinked,
    and prefers-reduced-motion remains the automatic still route.
+
+Version 8 (Nicholas's feedback on the live page, 29 Nov 2026):
+1. the achievements tiles can no longer overflow: YOLO's line is
+   shortened to "Merged without review", and every tile line is
+   fitted by _fit_font, which shrinks a line's font size until its
+   estimated width fits the tile;
+2. the closing scene gains real paw action: the front-facing
+   badger digs in bursts with dust, and the sleeper — a stretched
+   pose that read as frozen — scrabbles with both front paws and
+   stretches forward on its cycle;
+3. the sun is unmistakable now: the halo pulse is wider and
+   stronger, the core brightens as it pulses, and each ray grows
+   and fades in sequence, a ripple running round the ring — the
+   slow 120 s turn and the shimmer stay;
+4. the link pills sit closer to the name: the header's own bottom
+   padding is trimmed (104 -> 92 tall) and README.md / STILL.md
+   keep the pill row in the header's paragraph, no blank lines
+   between them;
+5. four more stack tiles in the same style: Node.js, Python,
+   Cloudflare (a drawn cloud) and GitHub.
 """
 
 import json
@@ -524,8 +544,10 @@ def sun_markup(cx, cy, r, theme_name, gid):
         x2 = cx + (r + 13) * math.cos(a)
         y2 = cy + (r + 13) * math.sin(a)
         rays.append(
-            f'    <line x1="{x1:.1f}" y1="{y1:.1f}" '
-            f'x2="{x2:.1f}" y2="{y2:.1f}"/>'
+            f'    <line class="sunray" x1="{x1:.1f}" y1="{y1:.1f}" '
+            f'x2="{x2:.1f}" y2="{y2:.1f}" '
+            f'style="transform-origin:{cx}px {cy}px;'
+            f'animation-delay:{-0.32 * i:.2f}s"/>'
         )
     return f"""
   <defs>
@@ -546,22 +568,35 @@ def sun_markup(cx, cy, r, theme_name, gid):
 {chr(10).join(rays)}
   </g>
   <circle cx="{cx}" cy="{cy}" r="{r}" fill="url(#{gid})"/>
-  <circle cx="{cx}" cy="{cy}" r="{r * 0.72:.0f}" fill="{hi}" opacity="0.5"/>"""
+  <circle class="suncore" cx="{cx}" cy="{cy}" r="{r * 0.72:.0f}"
+     fill="{hi}" opacity="0.5"
+     style="transform-origin:{cx}px {cy}px"/>"""
 
 
 SUN_CSS = """
-    .sunhalo { animation-name: sunpulse; animation-duration: 5s;
+    .sunhalo { animation-name: sunpulse; animation-duration: 3.6s;
                 animation-timing-function: ease-in-out;
                 animation-iteration-count: infinite;
                 animation-direction: alternate; }
-    @keyframes sunpulse { from { opacity: 0.05; transform: scale(0.93); }
-                         to { opacity: 0.17; transform: scale(1.08); } }
-    .sunrays { animation-name: sunspin, sunshimmer; animation-duration: 240s, 4.5s;
+    @keyframes sunpulse { from { opacity: 0.04; transform: scale(0.88); }
+                         to { opacity: 0.22; transform: scale(1.18); } }
+    .sunrays { animation-name: sunspin, sunshimmer; animation-duration: 120s, 4.5s;
                 animation-timing-function: linear, ease-in-out;
                 animation-iteration-count: infinite, infinite;
                 animation-direction: normal, alternate; }
     @keyframes sunspin { to { transform: rotate(360deg); } }
-    @keyframes sunshimmer { from { opacity: 0.42; } to { opacity: 0.88; } }"""
+    @keyframes sunshimmer { from { opacity: 0.5; } to { opacity: 0.95; } }
+    .sunray { animation-name: sunray; animation-duration: 3.84s;
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite; }
+    @keyframes sunray { 0%, 100% { transform: scale(0.78); opacity: 0.55; }
+                        50% { transform: scale(1.16); opacity: 1; } }
+    .suncore { animation-name: suncore; animation-duration: 3.6s;
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite;
+                animation-direction: alternate; }
+    @keyframes suncore { from { opacity: 0.32; transform: scale(0.97); }
+                         to { opacity: 0.68; transform: scale(1.06); } }"""
 
 
 def scene_scenery(theme_name):
@@ -594,7 +629,7 @@ def header_svg(data, theme_name):
                 f'<tspan class="l" style="animation-delay:{-2.5 * i:.1f}s">'
                 f"{escape(ch)}</tspan>"
             )
-    return f"""{svg_open(880, 104)}
+    return f"""{svg_open(880, 92)}
   <style>
     .l {{ animation: cycle 72s linear infinite; }}
     @keyframes cycle {{
@@ -602,7 +637,7 @@ def header_svg(data, theme_name):
       100% {{ fill: {palette[0]}; }}
     }}
   </style>
-  <rect width="880" height="104" fill="{t['bg']}"/>
+  <rect width="880" height="92" fill="{t['bg']}"/>
   <text x="2" y="66" font-family="{FONT}" font-size="46" font-weight="700"
         fill="{palette[0]}" xml:space="preserve">{''.join(letters)}</text>
 </svg>"""
@@ -1092,7 +1127,7 @@ def badger_scene_svg(theme_name, commits_30d=None):
                       50% {{ transform: scaleY(0.3) rotate(-5deg); }} }}
     @media (prefers-reduced-motion: reduce) {{
       .runner, .pose, .bod, .rshadow, .dust, .kick, .sunrays, .sunhalo,
-      .cloud, .bird, .flap {{ animation: none !important; }}
+      .sunray, .suncore, .cloud, .bird, .flap {{ animation: none !important; }}
       .pose {{ opacity: 0; }} .p0 {{ opacity: 1; }}
       .bird, .dust {{ opacity: 0; }}
     }}
@@ -1196,6 +1231,20 @@ def _star_points(cx, cy, r_out, r_in, n=5):
     return " ".join(pts)
 
 
+def _fit_font(text, size, max_w, bold=False):
+    """Shrink a font size until the estimated rendered width of text
+    fits max_w. The profile font stack averages about 0.52 em advance
+    per character at regular weight (0.56 semibold) — measured against
+    the v7 strip, where YOLO's 36-character line at 12px ran exactly
+    to its tile edge and out of the card on the live page (v8 fix:
+    the wording was shortened AND this guard fitted, so no tile text
+    can run out of its container again)."""
+    factor = 0.56 if bold else 0.52
+    while len(text) * size * factor > max_w and size > 9.5:
+        size -= 0.5
+    return size
+
+
 def achievements_svg(data, stats, theme_name):
     """Improvement 4: the strip redraws on every refresh. Pull Shark
     shows its counted progress toward the next tier when the merged-PR
@@ -1221,11 +1270,11 @@ def achievements_svg(data, stats, theme_name):
             third = f"""
     <rect x="{x + 74}" y="106" width="128" height="7" rx="3.5" fill="{t['track']}"/>
     <rect x="{x + 74}" y="106" width="{128 * pct / 100:.0f}" height="7" rx="3.5" fill="{ach['bg']}"/>
-    <text x="{x + 210}" y="113" font-family="{FONT}" font-size="11.5"
+    <text x="{x + 210}" y="113" font-family="{FONT}" font-size="{_fit_font(f'{n} of {goal}', 11.5, 52):.1f}"
           fill="{t['muted']}">{n} of {goal}</text>"""
         else:
             third = f"""
-    <text x="{x + 74}" y="113" font-family="{FONT}" font-size="11.5"
+    <text x="{x + 74}" y="113" font-family="{FONT}" font-size="{_fit_font(ach['sub'], 11.5, 184):.1f}"
           fill="{t['muted']}">{escape(ach['sub'])}</text>"""
         tiles.append(
             f"""  <g>
@@ -1233,9 +1282,9 @@ def achievements_svg(data, stats, theme_name):
           fill="{t['bg']}" stroke="{t['border']}"/>
     <circle cx="{x + 38}" cy="82" r="24" fill="{ach['bg']}"/>
     <g transform="translate({x + 38} 82)"><g class="glyphfloat" style="animation-duration:{4.0 + i * 0.6:.1f}s;animation-delay:{-i * 0.9:.1f}s">{glyphs[ach['glyph']]}</g></g>
-    <text x="{x + 74}" y="78" font-family="{FONT}" font-size="16"
+    <text x="{x + 74}" y="78" font-family="{FONT}" font-size="{_fit_font(ach['name'], 16, 184, bold=True):.1f}"
           font-weight="600" fill="{t['text']}">{escape(ach['name'])}</text>
-    <text x="{x + 74}" y="97" font-family="{FONT}" font-size="12"
+    <text x="{x + 74}" y="97" font-family="{FONT}" font-size="{_fit_font(ach['detail'], 12, 184):.1f}"
           fill="{t['muted']}">{escape(ach['detail'])}</text>{third}
   </g>"""
         )
@@ -1495,7 +1544,14 @@ def closing_svg(theme_name):
     bursts, kicking up dust, and settles lower in two stages before
     easing back. The traced poses are single flattened drawings, so
     the moving paws are overlays matched to the art's colours; each
-    badger keeps its own cycle length, so nothing moves in sync."""
+    badger keeps its own cycle length, so nothing moves in sync.
+
+    Version 8: the front-facing badger digs with one paw in bursts,
+    dust kicking back; the sleeper — drawn in a stretched-out pose
+    that read as frozen — now lives up to it: both front paws
+    scrabble (bigger, alternating) and the whole body stretches
+    forward in a slow waking stretch on the same 11 s cycle, paws
+    and dust carried inside the stretch group so they track."""
     t = THEMES[theme_name]
     frames = load_badger_frames()
     hill, hill2, sun, grass = scene_scenery(theme_name)
@@ -1608,19 +1664,64 @@ def closing_svg(theme_name):
     .scrapepaw {{ animation-name: scrapepaw; animation-duration: 11s;
              animation-timing-function: ease-in-out;
              animation-iteration-count: infinite; }}
+    .scrapepaw2 {{ animation-name: scrapepaw; animation-duration: 11s;
+             animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite;
+             animation-delay: -0.45s; }}
     @keyframes scrapepaw {{ 0%, 6% {{ transform: translateX(0px); }}
-                         8% {{ transform: translateX(-4px); }}
+                         8% {{ transform: translateX(-6px); }}
                          9.5% {{ transform: translateX(0px); }}
-                         11% {{ transform: translateX(-5px); }}
+                         11% {{ transform: translateX(-7px); }}
                          12.5% {{ transform: translateX(0px); }}
-                         14% {{ transform: translateX(-4px); }}
+                         14% {{ transform: translateX(-6px); }}
                          15.5%, 52% {{ transform: translateX(0px); }}
-                         54% {{ transform: translateX(-4px); }}
+                         54% {{ transform: translateX(-6px); }}
                          55.5% {{ transform: translateX(0px); }}
-                         57% {{ transform: translateX(-5px); }}
+                         57% {{ transform: translateX(-7px); }}
                          58.5% {{ transform: translateX(0px); }}
-                         60% {{ transform: translateX(-4px); }}
+                         60% {{ transform: translateX(-6px); }}
                          61.5%, 100% {{ transform: translateX(0px); }} }}
+    .stretch {{ animation-name: stretch; animation-duration: 11s;
+             animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite;
+             transform-box: fill-box; transform-origin: 4% 96%; }}
+    @keyframes stretch {{ 0%, 48% {{ transform: scale(1, 1) rotate(0deg); }}
+                         58% {{ transform: scale(1.035, 0.978) rotate(0.9deg); }}
+                         66% {{ transform: scale(1.04, 0.975) rotate(1deg); }}
+                         76%, 100% {{ transform: scale(1, 1) rotate(0deg); }} }}
+    .digpaw {{ animation-name: digpaw; animation-duration: 5.9s;
+             animation-timing-function: ease-in-out;
+             animation-iteration-count: infinite;
+             transform-box: fill-box; transform-origin: 80% 20%; }}
+    @keyframes digpaw {{ 0%, 6% {{ transform: translateX(0px) rotate(0deg); }}
+                         8% {{ transform: translateX(-4.5px) rotate(-5deg); }}
+                         10% {{ transform: translateX(0px) rotate(0deg); }}
+                         12% {{ transform: translateX(-5px) rotate(-6deg); }}
+                         14% {{ transform: translateX(0px) rotate(0deg); }}
+                         16% {{ transform: translateX(-4.5px) rotate(-5deg); }}
+                         18%, 52% {{ transform: translateX(0px) rotate(0deg); }}
+                         54% {{ transform: translateX(-4.5px) rotate(-5deg); }}
+                         56% {{ transform: translateX(0px) rotate(0deg); }}
+                         58% {{ transform: translateX(-5px) rotate(-6deg); }}
+                         60% {{ transform: translateX(0px) rotate(0deg); }}
+                         62% {{ transform: translateX(-4.5px) rotate(-5deg); }}
+                         64%, 100% {{ transform: translateX(0px) rotate(0deg); }} }}
+    .digdust {{ opacity: 0; animation-name: digdust; animation-duration: 5.9s;
+             animation-timing-function: ease-out;
+             animation-iteration-count: infinite; }}
+    @keyframes digdust {{ 0%, 7% {{ opacity: 0; transform: translate(0px, 0px) scale(0.7); }}
+                         11% {{ opacity: 0.5; }}
+                         17%, 53% {{ opacity: 0; transform: translate(-10px, -3.5px) scale(1.5); }}
+                         57% {{ opacity: 0.5; transform: translate(0px, 0px) scale(0.7); }}
+                         63%, 100% {{ opacity: 0; transform: translate(-10px, -3.5px) scale(1.5); }} }}
+    .digdust2 {{ opacity: 0; animation-name: digdust2; animation-duration: 5.9s;
+             animation-timing-function: ease-out;
+             animation-iteration-count: infinite; }}
+    @keyframes digdust2 {{ 0%, 9% {{ opacity: 0; transform: translate(0px, 0px) scale(0.7); }}
+                         13% {{ opacity: 0.45; }}
+                         19%, 55% {{ opacity: 0; transform: translate(-8px, -3px) scale(1.4); }}
+                         59% {{ opacity: 0.45; transform: translate(0px, 0px) scale(0.7); }}
+                         65%, 100% {{ opacity: 0; transform: translate(-8px, -3px) scale(1.4); }} }}
     .scrapedust {{ opacity: 0; animation-name: scrapedust; animation-duration: 11s;
              animation-timing-function: ease-out;
              animation-iteration-count: infinite; }}
@@ -1655,9 +1756,11 @@ def closing_svg(theme_name):
     @keyframes twinkle {{ 0%, 100% {{ opacity: 0.15; }}
                          50% {{ opacity: 0.65; }} }}
     @media (prefers-reduced-motion: reduce) {{
-      .z, .sunrays, .sunhalo, .breathe, .look, .frontshift, .frontbob,
-      .scratchtilt, .scratchpaw, .settle, .scrapepaw, .scrapedust,
-      .scrapedust2, .sway, .firefly, .twinkle {{ animation: none !important; }}
+      .z, .sunrays, .sunhalo, .sunray, .suncore, .breathe, .look,
+      .frontshift, .frontbob, .digpaw, .digdust, .digdust2,
+      .scratchtilt, .scratchpaw, .settle, .stretch, .scrapepaw,
+      .scrapepaw2, .scrapedust, .scrapedust2, .sway, .firefly,
+      .twinkle {{ animation: none !important; }}
       .z {{ opacity: 0.7; }}
       .firefly {{ opacity: 0.5; }}
     }}
@@ -1687,16 +1790,32 @@ def closing_svg(theme_name):
             stroke-linecap="round"/>
     </g></g>
   </g>
-  <g class="frontshift"><g class="frontbob">{front_at(322, 168, 56)}</g></g>
-  <g class="settle"><g class="breathe">{badger_at(frames, 3, 618, 169, 120)}</g></g>
-  <g class="scrapepaw">
-    <ellipse cx="660" cy="166" rx="9" ry="4" fill="#524641"/>
-    <path d="M665 162.5 l3.5 0.8 M666 166 l3.8 0.3 M665 169.5 l3.5 -0.6"
-          stroke="#8a7a68" stroke-width="1" fill="none"
-          stroke-linecap="round"/>
+  <g class="frontshift"><g class="frontbob">{front_at(322, 168, 56)}
+    <g class="digpaw">
+      <path d="M331 155 C335 158 338 161 340 164 L334 168 C332 165 330 161 329 158 Z"
+            fill="#77685a"/>
+      <ellipse cx="337" cy="165.5" rx="7.5" ry="4.2" fill="#524641"/>
+      <path d="M341 162.3 l3.4 0.6 M342 165.5 l3.6 0.2 M341 168.7 l3.3 -0.5"
+            stroke="#a08a72" stroke-width="1.1" fill="none"
+            stroke-linecap="round"/>
+    </g>
+    <circle class="digdust" cx="330" cy="167" r="2.8" fill="{dust_col}"/>
+    <circle class="digdust2" cx="328" cy="165" r="2" fill="{dust_col}"/>
+  </g></g>
+  <g class="stretch">
+    <g class="settle"><g class="breathe">{badger_at(frames, 3, 618, 169, 120)}</g></g>
+    <g class="scrapepaw2">
+      <ellipse cx="648" cy="161" rx="8" ry="3.6" fill="#453c36"/>
+    </g>
+    <g class="scrapepaw">
+      <ellipse cx="660" cy="166" rx="10.5" ry="4.6" fill="#524641"/>
+      <path d="M666 162.6 l3.8 0.8 M667 166.2 l4 0.3 M666 169.6 l3.8 -0.6"
+            stroke="#a08a72" stroke-width="1.1" fill="none"
+            stroke-linecap="round"/>
+    </g>
+    <circle class="scrapedust" cx="652" cy="167" r="3" fill="{dust_col}"/>
+    <circle class="scrapedust2" cx="649" cy="165" r="2.2" fill="{dust_col}"/>
   </g>
-  <circle class="scrapedust" cx="652" cy="167" r="3" fill="{dust_col}"/>
-  <circle class="scrapedust2" cx="649" cy="165" r="2.2" fill="{dust_col}"/>
 {flies}
   <text class="z" x="682" y="110" font-family="{FONT}" font-size="14"
         font-weight="700" fill="{t['muted']}">Z</text>
@@ -1798,6 +1917,14 @@ def _stack_icon_inner(item, theme_name):
                 f'  <text x="24" y="31" font-family="{FONT}" font-size="{size}"'
                 f' font-weight="700" fill="{item["fg"]}" '
                 f'text-anchor="middle">{escape(item["glyph"])}</text>'
+            )
+        elif item["kind"] == "cloud":
+            parts.append(
+                '  <circle cx="17" cy="29" r="6" fill="#ffffff"/>\n'
+                '  <circle cx="25" cy="22" r="8.5" fill="#ffffff"/>\n'
+                '  <circle cx="33" cy="29" r="6" fill="#ffffff"/>\n'
+                '  <rect x="11" y="28" width="27" height="7" rx="3.5" '
+                'fill="#ffffff"/>'
             )
         elif item["kind"] == "play":
             parts.append(

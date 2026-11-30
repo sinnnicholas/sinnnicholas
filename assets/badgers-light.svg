@@ -71,18 +71,29 @@
     @keyframes dust4_2 { 0.00% { opacity: 0.00; transform: translate(0px, 0px) scale(0.6); } 8.70% { opacity: 0.00; transform: translate(0px, 0px) scale(0.6); } 10.61% { opacity: 0.50; transform: translate(-12px, -3px) scale(0.9); } 16.09% { opacity: 0.00; transform: translate(-48px, -11px) scale(1.7); } 37.35% { opacity: 0.00; transform: translate(0px, 0px) scale(0.6); } 39.26% { opacity: 0.50; transform: translate(-12px, -3px) scale(0.9); } 44.74% { opacity: 0.00; transform: translate(-48px, -11px) scale(1.7); } 50.39% { opacity: 0.00; transform: translate(0px, 0px) scale(0.6); } 52.30% { opacity: 0.50; transform: translate(-12px, -3px) scale(0.9); } 57.78% { opacity: 0.00; transform: translate(-48px, -11px) scale(1.7); } 65.30% { opacity: 0.00; transform: translate(0px, 0px) scale(0.6); } 67.22% { opacity: 0.50; transform: translate(-12px, -3px) scale(0.9); } 72.70% { opacity: 0.00; transform: translate(-48px, -11px) scale(1.7); } 84.22% { opacity: 0.00; transform: translate(0px, 0px) scale(0.6); } 86.13% { opacity: 0.50; transform: translate(-12px, -3px) scale(0.9); } 91.61% { opacity: 0.00; transform: translate(-48px, -11px) scale(1.7); } 100.00% { opacity: 0.00; transform: translate(0px, 0px) scale(0.6); } }
     @keyframes kick4 { 0.00% { transform: rotate(0deg); } 2.61% { transform: rotate(-17deg); } 4.35% { transform: rotate(0deg); } 5.39% { transform: rotate(0deg); } 6.96% { transform: rotate(-17deg); } 8.70% { transform: rotate(0deg); } 9.74% { transform: rotate(0deg); } 11.30% { transform: rotate(-17deg); } 13.04% { transform: rotate(0deg); } 14.09% { transform: rotate(0deg); } 15.65% { transform: rotate(-17deg); } 18.43% { transform: rotate(0deg); } 33.00% { transform: rotate(0deg); } 35.61% { transform: rotate(-17deg); } 37.35% { transform: rotate(0deg); } 38.39% { transform: rotate(0deg); } 39.96% { transform: rotate(-17deg); } 41.70% { transform: rotate(0deg); } 42.74% { transform: rotate(0deg); } 44.30% { transform: rotate(-17deg); } 46.04% { transform: rotate(0deg); } 47.09% { transform: rotate(0deg); } 48.65% { transform: rotate(-17deg); } 50.39% { transform: rotate(0deg); } 51.43% { transform: rotate(0deg); } 53.00% { transform: rotate(-17deg); } 54.74% { transform: rotate(0deg); } 55.78% { transform: rotate(0deg); } 57.35% { transform: rotate(-17deg); } 59.00% { transform: rotate(0deg); } 60.13% { transform: rotate(0deg); } 61.61% { transform: rotate(-17deg); } 64.39% { transform: rotate(0deg); } 65.30% { transform: rotate(0deg); } 67.91% { transform: rotate(-17deg); } 70.70% { transform: rotate(0deg); } 71.61% { transform: rotate(0deg); } 74.22% { transform: rotate(-17deg); } 77.00% { transform: rotate(0deg); } 77.91% { transform: rotate(0deg); } 80.52% { transform: rotate(-17deg); } 83.30% { transform: rotate(0deg); } 84.22% { transform: rotate(0deg); } 86.83% { transform: rotate(-17deg); } 89.61% { transform: rotate(0deg); } 90.52% { transform: rotate(0deg); } 93.13% { transform: rotate(-17deg); } 95.91% { transform: rotate(0deg); } 96.83% { transform: rotate(0deg); } 99.43% { transform: rotate(-17deg); } 100.00% { transform: rotate(0deg); } 102.22% { transform: rotate(0deg); } }
 
-    .sunhalo { animation-name: sunpulse; animation-duration: 5s;
+    .sunhalo { animation-name: sunpulse; animation-duration: 3.6s;
                 animation-timing-function: ease-in-out;
                 animation-iteration-count: infinite;
                 animation-direction: alternate; }
-    @keyframes sunpulse { from { opacity: 0.05; transform: scale(0.93); }
-                         to { opacity: 0.17; transform: scale(1.08); } }
-    .sunrays { animation-name: sunspin, sunshimmer; animation-duration: 240s, 4.5s;
+    @keyframes sunpulse { from { opacity: 0.04; transform: scale(0.88); }
+                         to { opacity: 0.22; transform: scale(1.18); } }
+    .sunrays { animation-name: sunspin, sunshimmer; animation-duration: 120s, 4.5s;
                 animation-timing-function: linear, ease-in-out;
                 animation-iteration-count: infinite, infinite;
                 animation-direction: normal, alternate; }
     @keyframes sunspin { to { transform: rotate(360deg); } }
-    @keyframes sunshimmer { from { opacity: 0.42; } to { opacity: 0.88; } }
+    @keyframes sunshimmer { from { opacity: 0.5; } to { opacity: 0.95; } }
+    .sunray { animation-name: sunray; animation-duration: 3.84s;
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite; }
+    @keyframes sunray { 0%, 100% { transform: scale(0.78); opacity: 0.55; }
+                        50% { transform: scale(1.16); opacity: 1; } }
+    .suncore { animation-name: suncore; animation-duration: 3.6s;
+                animation-timing-function: ease-in-out;
+                animation-iteration-count: infinite;
+                animation-direction: alternate; }
+    @keyframes suncore { from { opacity: 0.32; transform: scale(0.97); }
+                         to { opacity: 0.68; transform: scale(1.06); } }
     .cloud { animation-name: drift; animation-timing-function: linear;
               animation-iteration-count: infinite; }
     @keyframes drift { from { transform: translateX(-170px); }
@@ -107,7 +118,7 @@
                       50% { transform: scaleY(0.3) rotate(-5deg); } }
     @media (prefers-reduced-motion: reduce) {
       .runner, .pose, .bod, .rshadow, .dust, .kick, .sunrays, .sunhalo,
-      .cloud, .bird, .flap { animation: none !important; }
+      .sunray, .suncore, .cloud, .bird, .flap { animation: none !important; }
       .pose { opacity: 0; } .p0 { opacity: 1; }
       .bird, .dust { opacity: 0; }
     }
@@ -1062,21 +1073,23 @@
   <g class="sunrays" stroke="#bf8700" stroke-width="3.5"
      stroke-linecap="round" opacity="0.65"
      style="transform-origin:792px 44px">
-    <line x1="816.0" y1="44.0" x2="824.0" y2="44.0"/>
-    <line x1="812.8" y1="56.0" x2="819.7" y2="60.0"/>
-    <line x1="804.0" y1="64.8" x2="808.0" y2="71.7"/>
-    <line x1="792.0" y1="68.0" x2="792.0" y2="76.0"/>
-    <line x1="780.0" y1="64.8" x2="776.0" y2="71.7"/>
-    <line x1="771.2" y1="56.0" x2="764.3" y2="60.0"/>
-    <line x1="768.0" y1="44.0" x2="760.0" y2="44.0"/>
-    <line x1="771.2" y1="32.0" x2="764.3" y2="28.0"/>
-    <line x1="780.0" y1="23.2" x2="776.0" y2="16.3"/>
-    <line x1="792.0" y1="20.0" x2="792.0" y2="12.0"/>
-    <line x1="804.0" y1="23.2" x2="808.0" y2="16.3"/>
-    <line x1="812.8" y1="32.0" x2="819.7" y2="28.0"/>
+    <line class="sunray" x1="816.0" y1="44.0" x2="824.0" y2="44.0" style="transform-origin:792px 44px;animation-delay:-0.00s"/>
+    <line class="sunray" x1="812.8" y1="56.0" x2="819.7" y2="60.0" style="transform-origin:792px 44px;animation-delay:-0.32s"/>
+    <line class="sunray" x1="804.0" y1="64.8" x2="808.0" y2="71.7" style="transform-origin:792px 44px;animation-delay:-0.64s"/>
+    <line class="sunray" x1="792.0" y1="68.0" x2="792.0" y2="76.0" style="transform-origin:792px 44px;animation-delay:-0.96s"/>
+    <line class="sunray" x1="780.0" y1="64.8" x2="776.0" y2="71.7" style="transform-origin:792px 44px;animation-delay:-1.28s"/>
+    <line class="sunray" x1="771.2" y1="56.0" x2="764.3" y2="60.0" style="transform-origin:792px 44px;animation-delay:-1.60s"/>
+    <line class="sunray" x1="768.0" y1="44.0" x2="760.0" y2="44.0" style="transform-origin:792px 44px;animation-delay:-1.92s"/>
+    <line class="sunray" x1="771.2" y1="32.0" x2="764.3" y2="28.0" style="transform-origin:792px 44px;animation-delay:-2.24s"/>
+    <line class="sunray" x1="780.0" y1="23.2" x2="776.0" y2="16.3" style="transform-origin:792px 44px;animation-delay:-2.56s"/>
+    <line class="sunray" x1="792.0" y1="20.0" x2="792.0" y2="12.0" style="transform-origin:792px 44px;animation-delay:-2.88s"/>
+    <line class="sunray" x1="804.0" y1="23.2" x2="808.0" y2="16.3" style="transform-origin:792px 44px;animation-delay:-3.20s"/>
+    <line class="sunray" x1="812.8" y1="32.0" x2="819.7" y2="28.0" style="transform-origin:792px 44px;animation-delay:-3.52s"/>
   </g>
   <circle cx="792" cy="44" r="19" fill="url(#sun-main)"/>
-  <circle cx="792" cy="44" r="14" fill="#ffd33d" opacity="0.5"/>
+  <circle class="suncore" cx="792" cy="44" r="14"
+     fill="#ffd33d" opacity="0.5"
+     style="transform-origin:792px 44px"/>
   <g transform="translate(0 26)">
     <g class="cloud" style="animation-duration:135s;animation-delay:-44s"
        fill="#eef1f4" opacity="0.9">
