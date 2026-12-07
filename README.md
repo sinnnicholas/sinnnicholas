@@ -89,3 +89,5 @@ I'm interested in technology, public policy, and organizational leadership. I en
 
 
 The badgers are off the clock.
+
+Case studies of these systems — the decisions behind them, and how each one was checked: [portfolio](https://github.com/sinnnicholas/portfolio) · [one-page site](https://sinnnicholas.github.io)
