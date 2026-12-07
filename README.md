@@ -7,7 +7,7 @@ The code is written by AI coding agents under my direction; the decisions,
 the standards, and the accountability are mine.
 
 UW–Madison, Political Science (B.A. with Honors, May 2026), Certificate in
-Public Policy. I plan to start law school in fall 2027.
+Public Policy.
 
 ## What I have shipped
 
