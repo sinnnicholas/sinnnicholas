@@ -14,7 +14,7 @@
   <text x="16" y="24" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600"
         letter-spacing="1.5" fill="#59636e">CONTRIBUTIONS</text>
   <text x="864" y="24" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="600"
-        fill="#1f2328" text-anchor="end">4,536 in the last year · private work counted</text>
+        fill="#1f2328" text-anchor="end">4,546 in the last year · private work counted</text>
   <text x="38" y="38" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" fill="#59636e">Dec</text>
   <text x="100" y="38" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" fill="#59636e">Jan</text>
   <text x="162" y="38" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" fill="#59636e">Feb</text>
@@ -397,7 +397,7 @@
   <rect x="828.5" y="139.0" width="12.5" height="12.5" rx="2.5" fill="#6e4f14" class="calpulse" style="animation-delay:-2.70s"/>
   <rect x="844.0" y="46.0" width="12.5" height="12.5" rx="2.5" fill="#6e4f14" class="calpulse" style="animation-delay:0.00s"/>
   <rect x="844.0" y="61.5" width="12.5" height="12.5" rx="2.5" fill="#6e4f14" class="calpulse" style="animation-delay:-0.45s"/>
-  <rect x="844.0" y="77.0" width="12.5" height="12.5" rx="2.5" fill="#eaeef2"/>
+  <rect x="844.0" y="77.0" width="12.5" height="12.5" rx="2.5" fill="#d9bd7a"/>
   <text x="700" y="179" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5"
         fill="#59636e">Less</text>
   <rect x="734" y="168" width="12.5" height="12.5" rx="2.5" fill="#eaeef2"/>
