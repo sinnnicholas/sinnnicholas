@@ -400,6 +400,7 @@
   <rect x="844.0" y="77.0" width="12.5" height="12.5" rx="2.5" fill="#e3b341" class="calpulse" style="animation-delay:-0.90s"/>
   <rect x="844.0" y="92.5" width="12.5" height="12.5" rx="2.5" fill="#e3b341" class="calpulse" style="animation-delay:-1.35s"/>
   <rect x="844.0" y="108.0" width="12.5" height="12.5" rx="2.5" fill="#e3b341" class="calpulse" style="animation-delay:-1.80s"/>
+  <rect x="844.0" y="123.5" width="12.5" height="12.5" rx="2.5" fill="#21262d"/>
   <text x="700" y="179" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5"
         fill="#9198a1">Less</text>
   <rect x="734" y="168" width="12.5" height="12.5" rx="2.5" fill="#21262d"/>
