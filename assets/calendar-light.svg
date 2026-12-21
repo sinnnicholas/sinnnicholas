@@ -396,6 +396,7 @@
   <rect x="828.5" y="123.5" width="12.5" height="12.5" rx="2.5" fill="#6e4f14" class="calpulse" style="animation-delay:-2.25s"/>
   <rect x="828.5" y="139.0" width="12.5" height="12.5" rx="2.5" fill="#6e4f14" class="calpulse" style="animation-delay:-2.70s"/>
   <rect x="844.0" y="46.0" width="12.5" height="12.5" rx="2.5" fill="#eadfc6"/>
+  <rect x="844.0" y="61.5" width="12.5" height="12.5" rx="2.5" fill="#eaeef2"/>
   <text x="700" y="179" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5"
         fill="#59636e">Less</text>
   <rect x="734" y="168" width="12.5" height="12.5" rx="2.5" fill="#eaeef2"/>

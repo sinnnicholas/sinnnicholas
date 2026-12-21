@@ -40,11 +40,11 @@
   <text x="30" y="78" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" fill="#9198a1">The public website for Badger Supports.</text>
   <text x="30" y="116" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#9198a1">Programmes, events, resources, and the Mental Health Hub for</text>
   <text x="30" y="133" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#9198a1">UW–Madison students.</text>
-  <rect x="30" y="146" width="109" height="18" rx="9"
+  <rect x="30" y="146" width="52" height="18" rx="9"
         fill="#21262d"/>
-  <circle class="livedot" cx="41" cy="155" r="3.5" fill="#f85149"/>
+  <circle class="livedot" cx="41" cy="155" r="3.5" fill="#1a7f37"/>
   <text x="49" y="159" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11"
-        fill="#f0f6fc">Not answering</text>
+        fill="#f0f6fc">Live</text>
   <text x="394" y="159" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5"
         fill="#9198a1" text-anchor="end">JavaScript · Netlify · Postgres</text>
 
